@@ -6,16 +6,22 @@
 %  PREPROCESSING (done beforehand in the graphical interface, not scripted)
 %  ------------------------------------------------------------------------
 %  Spatial preprocessing of the NTUH resting-state data was carried out
-%  interactively in the SPM12 / CONN graphical interface (article
-%  Section 2.4), before this script was run.  Acquisition: Siemens
-%  MAGNETOM Prisma 3T, TR = 2000 ms, TE = 24 ms, 37 interleaved slices,
-%  180 volumes.  Steps:
-%    1. realignment (+ unwarp)        -> rp_*.txt motion parameters
-%    2. slice-timing correction (interleaved acquisition, TR = 2 s)
-%    3. ART outlier detection          -> art_regression_outliers_au*.mat
-%    4. co-registration of the functional to the T1-weighted image,
-%       segmentation (GM / WM / CSF) and normalisation to MNI space
-%    5. spatial smoothing, 6-mm FWHM Gaussian kernel
+%  interactively in the CONN toolbox graphical interface (SPM12 backend;
+%  article Section 2.4), before this script was run, using CONN's default
+%  MNI-space preprocessing pipeline with ONE change: the smoothing kernel
+%  was set to 6-mm FWHM (CONN default: 8 mm).  All other options were left
+%  at their CONN defaults.  Acquisition: Siemens MAGNETOM Prisma 3T,
+%  TR = 2000 ms, TE = 24 ms, 37 interleaved slices, 180 volumes.
+%  Default pipeline steps, in order:
+%    1. functional realignment & unwarp   -> rp_*.txt motion parameters
+%    2. functional centering to (0,0,0)
+%    3. functional slice-timing correction
+%    4. functional outlier detection (ART, CONN default thresholds)
+%                                         -> art_regression_outliers_au*.mat
+%    5. functional direct segmentation & normalisation to MNI space
+%    6. structural centering to (0,0,0)
+%    7. structural segmentation (GM / WM / CSF) & normalisation to MNI space
+%    8. functional smoothing, 6-mm FWHM (changed from the default)
 %  Files used by this script, per subject folder:
 %    swau*          preprocessed functional image (smoothed, normalised,
 %                   slice-time corrected, realigned/unwarped)
