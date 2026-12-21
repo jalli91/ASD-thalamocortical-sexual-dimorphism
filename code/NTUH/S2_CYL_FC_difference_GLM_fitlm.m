@@ -1,8 +1,8 @@
 %  S2_CYL_FC_difference_GLM_fitlm.m
 %
 %  NTUH cohort: thalamo-cortical FC group / sex / group x sex GLM
-%  (Figure 2; Tables S3-S5), plus the sex-specific simple group effects from
-%  the same full model.
+%  (Figure 2; Tables S3-S5), plus the female simple group effect from the
+%  same full model.
 %
 %  MODEL (per ROI pair; article Section 2.5), sex and group effect coded:
 %      Sex_c   = +0.5 male,  -0.5 female
@@ -11,7 +11,7 @@
 %      bG = group main effect (unweighted average over sexes)
 %      bS = sex main effect   (unweighted average over groups)
 %      bI = (M-ASD - M-NAC) - (F-ASD - F-NAC)
-%      female simple group effect = bG - 0.5*bI ;  male = bG + 0.5*bI
+%      female simple group effect = bG - 0.5*bI
 %
 %  Sex-stratified models (Figure 3; Tables S6-S7) are in
 %  S3_CYL_FC_difference_GLM_fitlm_sex.m.
@@ -28,7 +28,6 @@
 %    FC_test_sex             sex main effect (male - female)
 %    FC_test_interact        group x sex interaction
 %    FC_test_simple_female   ASD - NAC within females (contrast, full model)
-%    FC_test_simple_male     ASD - NAC within males   (contrast, full model)
 %  Test_<contrast>_<modality> tables for ThaSoma / ThaAu / ThaVi / ThaIns.
 
 clear all
@@ -141,20 +140,18 @@ mdlTmp = fitlm(XFull, randn(SubNum, 1), FORMULA_FULL, 'VarNames', VN_FULL);  % n
 coefNames = mdlTmp.CoefficientNames;
 clear mdlTmp
 L_female = double(strcmp(coefNames, 'Group_c')) - 0.5 * double(strcmp(coefNames, 'Sex_c:Group_c'));
-L_male   = double(strcmp(coefNames, 'Group_c')) + 0.5 * double(strcmp(coefNames, 'Sex_c:Group_c'));
 
 FC_test               = cell(dim1, dim2);
 FC_test_sex           = cell(dim1, dim2);
 FC_test_interact      = cell(dim1, dim2);
 FC_test_simple_female = cell(dim1, dim2);
-FC_test_simple_male   = cell(dim1, dim2);
 fprintf('Fitting %d ROI pairs...\n', dim1 * dim2 - min(dim1, dim2));
 tic
 for i = 1:dim1
     for j = 1:dim2
         if i == j
             [FC_test{i,j}, FC_test_sex{i,j}, FC_test_interact{i,j}, ...
-             FC_test_simple_female{i,j}, FC_test_simple_male{i,j}] = deal(nan);
+             FC_test_simple_female{i,j}] = deal(nan);
             continue
         end
         y   = squeeze(FC_All(i, j, :));
@@ -166,7 +163,6 @@ for i = 1:dim1
         FC_test_sex{i,j}           = coef_row(mdl, 'Sex_c');
         FC_test_interact{i,j}      = coef_row(mdl, 'Sex_c:Group_c');
         FC_test_simple_female{i,j} = contrast_row(mdl, L_female);
-        FC_test_simple_male{i,j}   = contrast_row(mdl, L_male);
     end
 end
 fprintf('  done in %.1f s\n', toc);
@@ -259,8 +255,7 @@ contrasts = { ...
     'Test',               'group (main)',          FC_test; ...
     'Test_sex',           'sex (main)',            FC_test_sex; ...
     'Test_interact',      'group*sex',             FC_test_interact; ...
-    'Test_simple_female', 'female group (simple)', FC_test_simple_female; ...
-    'Test_simple_male',   'male group (simple)',   FC_test_simple_male};
+    'Test_simple_female', 'female group (simple)', FC_test_simple_female};
 
 for c = 1:size(contrasts, 1)
     for m = 1:size(modalities, 1)
