@@ -99,7 +99,7 @@ Scripts are prefixed `S1…S7` in the intended order of execution within each ar
 | `NTUH/S2_CYL_FC_difference_GLM_fitlm_effectcoded.m` | Whole-sample **effect-coded** GLM per ROI pair: `FC ~ Age + MeanFD + Sex + Group + Sex×Group` with Group = ±0.5 and Sex = ±0.5 (see [Statistical settings](#statistical-settings)). It exports β, the 95 % CI half-width and p for the group main effect, sex main effect and interaction, and also the female and male simple group effects as linear contrasts of the same model. Results cover thalamus × {auditory, somatosensory, visual, insular} ROI sets. | §2.5; Figure 2; Tables S3–S5 |
 | `NTUH/S3_CYL_FC_difference_GLM_fitlm_sex.m` | Sex-stratified GLM within each sex: `FC ~ Age + MeanFD + Group`. | Figure 3; Tables S6–S7 |
 | `NTUH/S4_CYL_FC_difference_raw.m` | Exports raw (Fisher-z) FC values per subject per ROI pair. These are the input to all brain–behaviour and mediation models. | Input to S5–S7 |
-| `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on the AASP auditory subscore and the SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates are age, mean FD, and sex in mixed-sex groups, and age and mean FD only within each sex. BH-FDR is applied within each subgroup across the thalamus–STG pairs. The script also produces forest and scatter plots. | §2.6; Figures 4 and 5 |
+| `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on the AASP auditory subscore and the SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates are age, mean FD, and sex in mixed-sex groups, and age and mean FD only within each sex. BH-FDR is applied within each subgroup and outcome across the same 11 thalamus–auditory pairs used in S7 (8 thalamus–STG + 3 thalamus–HG). The script also produces forest and scatter plots. | §2.6; Figures 4 and 5 |
 | `NTUH/S6_ForGraph_lm_fsocom_auditory.R` | The direct AASP auditory → SRS Social Communication path, with the same subgroup and covariate scheme. | Figure 6 |
 | `NTUH/S7_ForGraph_sim_AuM_lm_lavaan.R` | Simple mediation (Hayes Model 4) in the female subgroup: X = FC, M = AASP auditory, Y = SRS Social Communication. Paths `a`, `b`, `c'` and `c` are estimated by OLS with t-distribution CIs. The indirect effect uses `lavaan::sem(se = "bootstrap", bootstrap = 5000)` with percentile CIs. BH-FDR is applied to each of the four paths across the **11 thalamus–auditory pairs** that showed significant group effects (8 thalamus–STG pairs + right thalamus–HG L/R + left thalamus–HG R). | §2.7; Table 2 |
 | `NTUH/legacy/S2_CYL_FC_difference_GLM_fitlm_dummycoded.m` | Earlier version of S2 with 0/1 dummy coding. Kept only for comparison (see [Effect coding](#effect-coding-of-sex-and-group)). | — |
@@ -174,9 +174,10 @@ indices matches the number of display names.
   Simple effects are linear contrasts of the full model (estimate `L·β`, SE `sqrt(L·Cov·L')`,
   p from `coefTest`).
 - Multiple comparisons use Benjamini–Hochberg FDR at **q = 0.05**. For the FC GLMs it is applied
-  **within each sensory modality** (`sub_extract.m`). For the brain–behaviour analyses it is
-  applied across FC pairs within each subgroup, and for the mediation analysis across the 11
-  thalamus–auditory pairs listed in Table 2 (separately for the a, b, c′ and c paths).
+  **within each sensory modality** (`sub_extract.m`). For the brain–behaviour and mediation
+  analyses it is applied across the 11 thalamus–auditory pairs with significant group effects
+  (the pairs listed in Table 2): within each subgroup and outcome for S5, and separately for
+  the a, b, c′ and c paths for S7.
 - Brain–behaviour models use z-standardised FC, age, mean FD and clinical scores, so the reported
   β are standardised coefficients. z-scores are computed on the full NTUH sample before
   subsetting, so that male and female estimates are on a common scale.
