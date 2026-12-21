@@ -95,7 +95,7 @@ Scripts are prefixed `S1…S7` in the intended order of execution within each ar
 | `NTUH/motion_analx.m`, `NTUH/outlier_summary.m` | Mean framewise displacement (rotations converted to mm on a 50-mm sphere) and scrubbed-frame proportions. These were used for the mean-FD exclusion (> 2 SD above the sample mean) and the < 10 % scrubbing check. | §2.1 *Participants*; §2.4 |
 | `NTUH/S2_CYL_FC_difference_GLM_fitlm.m` | Whole-sample effect-coded GLM per ROI pair: `FC ~ Age + MeanFD + Sex + Group + Sex×Group` with Group = ±0.5 and Sex = ±0.5 (see [Statistical settings](#statistical-settings)). It exports β, the 95 % CI half-width and p for the group main effect, sex main effect and interaction, and also the female and male simple group effects as linear contrasts of the same model. Results cover thalamus × {auditory, somatosensory, visual, insular} ROI sets. | §2.5; Figure 2; Tables S3–S5 |
 | `NTUH/S3_CYL_FC_difference_GLM_fitlm_sex.m` | Sex-stratified GLM within each sex: `FC ~ Age + MeanFD + Group`. | Figure 3; Tables S6–S7 |
-| `NTUH/S4_CYL_FC_difference_raw.m` | Exports raw (Fisher-z) FC values per subject per ROI pair. These are the input to all brain–behaviour and mediation models. | Input to S5–S7 |
+| `NTUH/S4_CYL_FC_difference_raw.m` | Extracts raw (Fisher-z) FC values per subject per thalamus × sensory ROI pair. These values are the FC input to all brain–behaviour and mediation models (assembled into the R input sheet by hand; see [Manual steps](#manual-steps-not-scripted)). | Input to S5–S7 |
 | `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on the AASP auditory subscore and the SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates are age, mean FD, and sex in mixed-sex groups, and age and mean FD only within each sex. BH-FDR is applied within each subgroup and outcome across the same 11 thalamus–auditory pairs used in S7 (8 thalamus–STG + 3 thalamus–HG). The script also produces forest and scatter plots. | §2.6; Figures 4 and 5 |
 | `NTUH/S6_ForGraph_lm_fsocom_auditory.R` | The direct AASP auditory → SRS Social Communication path, with the same subgroup and covariate scheme. | Figure 6 |
 | `NTUH/S7_ForGraph_sim_AuM_lm_lavaan.R` | Simple mediation (Hayes Model 4) in the female subgroup: X = FC, M = AASP auditory, Y = SRS Social Communication. Paths `a`, `b`, `c'` and `c` are estimated by OLS with t-distribution CIs. The indirect effect uses `lavaan::sem(se = "bootstrap", bootstrap = 5000)` with percentile CIs. BH-FDR is applied to each of the four paths across the **11 thalamus–auditory pairs** that showed significant group effects (8 thalamus–STG pairs + right thalamus–HG L/R + left thalamus–HG R). | §2.7; Table 2 |
@@ -140,6 +140,30 @@ matching parameters as `_<covariate initials>_<age caliper>_<meanFD caliper>_<y|
 used for analysis were given a `use_` prefix (`use_profile_ABIDE+fullNTUH_matched_AM_3_0.1_y.xlsx`)
 and placed in `Processed_matched_files/`. `S4` globs these files and fits every profile it finds,
 which is how sensitivity checks on the matching parameters were run.
+
+---
+
+### Manual steps (not scripted)
+
+Three steps of the pipeline were done by hand and have no script in this repository:
+
+1. **Demographic and clinical comparisons (Table 1, Table S1).** Group and sex-stratified
+   comparisons of age, FSIQ, mean FD, SRS and AASP scores (t-tests; chi-squared test for sex
+   distribution) were computed manually from the NTUH profile sheet.
+2. **R input sheet for the brain–behaviour and mediation analyses.** The Fisher-z FC values
+   exported by `NTUH/S4_CYL_FC_difference_raw.m` for the 11 thalamus–auditory pairs with
+   significant group effects were combined by subject ID with age, mean FD, sex, the AASP
+   auditory subscore and the SRS Social Communication subscore into
+   `Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx` (sheet `工作表1`), which is read by
+   `S5`–`S7`. Expected columns: `ID`, `age`, `meanFD`, `gender(M1F0)`, `auditory`, `fso_com`,
+   and one column per FC pair named `<thalamus ROI>*<cortical ROI>` as in CONN (e.g.
+   `Default_atlas.Thalamus r*Default_atlas.aSTG r (Superior Temporal Gyrus, anterior division Right)`).
+3. **Inputs to the ABIDE matching.** `profile_ABIDE+NTUH.xlsx`, read by `ABIDE/S3`, is the
+   `ABIDE/S2` output with the NTUH participants added (`Site = "NTUH"`). Participant selection
+   for the combined sample is then done entirely by `ABIDE/S3`. For `ABIDE/S4`, the NTUH CONN
+   first-level results sit in `ImageFiles/NTUH/batch_output/` under the same
+   `[m|f][a|c]<ID>_session_1` folder names as the ABIDE subjects, and the matched profile is
+   renamed with a `use_` prefix (see [Matching design](#matching-design)).
 
 ---
 
