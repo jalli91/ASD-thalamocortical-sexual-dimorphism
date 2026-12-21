@@ -1,3 +1,43 @@
+%  S1_CYL_batch_denoising_analysis_loop_for_ASD.m
+%
+%  NTUH cohort: CONN denoising and first-level ROI-to-ROI analysis, one CONN
+%  project per subject.
+%
+%  PREPROCESSING (done beforehand in the graphical interface, not scripted)
+%  ------------------------------------------------------------------------
+%  Spatial preprocessing of the NTUH resting-state data was carried out
+%  interactively in the CONN toolbox graphical interface (SPM12 backend;
+%  article Section 2.4), before this script was run, using CONN's default
+%  MNI-space preprocessing pipeline with ONE change: the smoothing kernel
+%  was set to 6-mm FWHM (CONN default: 8 mm).  All other options were left
+%  at their CONN defaults.  Acquisition: Siemens MAGNETOM Prisma 3T,
+%  TR = 2000 ms, TE = 24 ms, 37 interleaved slices, 180 volumes.
+%  Default pipeline steps, in order:
+%    1. functional realignment & unwarp   -> rp_*.txt motion parameters
+%    2. functional centering to (0,0,0)
+%    3. functional slice-timing correction
+%    4. functional outlier detection (ART, CONN default thresholds)
+%                                         -> art_regression_outliers_au*.mat
+%    5. functional direct segmentation & normalisation to MNI space
+%    6. structural centering to (0,0,0)
+%    7. structural segmentation (GM / WM / CSF) & normalisation to MNI space
+%    8. functional smoothing, 6-mm FWHM (changed from the default)
+%  Files used by this script, per subject folder:
+%    swau*          preprocessed functional image (smoothed, normalised,
+%                   slice-time corrected, realigned/unwarped)
+%    wc0c*          normalised structural image
+%    wc1c* / wc2c* / wc3c*   normalised GM / WM / CSF masks
+%    rp_*           realignment parameters (confound + mean FD)
+%    art_regression_outliers_au*   ART scrubbing regressors
+%
+%  DENOISING AND FIRST LEVEL (this script)
+%  ------------------------------------------------------------------------
+%    confounds: WM (6 components), CSF (6 components), 6 realignment
+%               parameters, ART scrubbing regressors, effect of rest
+%    band-pass filter 0.01-0.08 Hz
+%    first level: ROI-to-ROI bivariate correlation (Fisher z), HRF weighting
+%    ROIs: Harvard-Oxford atlas, CONN networks, Yeo2011
+%
 %% single subject denoising and 1 level analysis for the resting state fMRI in SENSE/VMR project
 %% addspm12 first!!!
 

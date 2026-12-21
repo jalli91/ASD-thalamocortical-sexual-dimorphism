@@ -7,6 +7,8 @@
 %   ABIDEII-OILH_2 / mc28728    (male Control, OILH site)
 %   ABIDEI-Caltech / mc0051488  (male Control, Caltech site)
 %
+% Of these, mc28728 is in the final matched sample used in the article.
+%
 % For each subject, only the FIRST available session and the FIRST
 % available anatomical (anat_1) and resting (rest_1) images are used.
 %

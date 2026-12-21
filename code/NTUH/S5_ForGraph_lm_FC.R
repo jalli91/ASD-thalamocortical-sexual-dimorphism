@@ -18,8 +18,8 @@ for (p in pkgs) {
 
 set.seed(42)
 
-data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
-out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/ForGraph_lm_FC"
+data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
+out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/ForGraph_lm_FC"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- Section 2: Data loading and preparation --------------------------------
@@ -32,10 +32,13 @@ rename_map <- c(
   fc_thR_aSTGl = "Default_atlas.Thalamus r*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thR_pSTGr = "Default_atlas.Thalamus r*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
   fc_thR_pSTGl = "Default_atlas.Thalamus r*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thR_HGr   = "Default_atlas.Thalamus r*Default_atlas.HG r (Heschl's Gyrus Right)",
+  fc_thR_HGl   = "Default_atlas.Thalamus r*Default_atlas.HG l (Heschl's Gyrus Left)",
   fc_thL_aSTGr = "Default_atlas.Thalamus l*Default_atlas.aSTG r (Superior Temporal Gyrus, anterior division Right)",
   fc_thL_aSTGl = "Default_atlas.Thalamus l*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thL_pSTGr = "Default_atlas.Thalamus l*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
-  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)"
+  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thL_HGr   = "Default_atlas.Thalamus l*Default_atlas.HG r (Heschl's Gyrus Right)"
 )
 
 df <- raw |>
@@ -50,7 +53,9 @@ df <- raw |>
   )
 
 fc_cols <- c("fc_thR_aSTGr","fc_thR_aSTGl","fc_thR_pSTGr","fc_thR_pSTGl",
-             "fc_thL_aSTGr","fc_thL_aSTGl","fc_thL_pSTGr","fc_thL_pSTGl")
+             "fc_thR_HGr",  "fc_thR_HGl",
+             "fc_thL_aSTGr","fc_thL_aSTGl","fc_thL_pSTGr","fc_thL_pSTGl",
+             "fc_thL_HGr")
 
 df <- df |>
   mutate(
@@ -70,7 +75,8 @@ outcomes  <- c("auditory_c", "fso_com_z")
 # ---- Section 3: Linear regression function ----------------------------------
 #
 # Runs lm(y ~ FC + covariates) and returns the FC coefficient row.
-# FC (X) is raw.
+# FC (X), outcome and continuous covariates are z-scored on the full sample;
+# covariates enter the model directly (FC is not pre-residualised).
 # Within-sex subgroups omit sex_F (constant within the stratum).
 
 run_lm <- function(data, x_var, y_var,
@@ -171,7 +177,7 @@ results_nac_female          <- run_subgroup(df_nac_female, c("age_c", "meanFD_c"
 results_nac_female$subgroup <- "NAC_Female"
 
 # ---- Section 5: FDR correction (BH) ----------------------------------------
-# Applied separately per outcome across the 8 FC tests within each subgroup.
+# Applied separately per outcome across the 11 FC tests within each subgroup.
 
 apply_fdr <- function(tbl) {
   tbl$pFDR   <- NA_real_
@@ -208,8 +214,10 @@ sig_stars <- function(p) {
 fc_label_map <- c(
   fc_thR_aSTGr_c = "Thalamus R-aSTG R FC", fc_thR_aSTGl_c = "Thalamus R-aSTG L FC",
   fc_thR_pSTGr_c = "Thalamus R-pSTG R FC", fc_thR_pSTGl_c = "Thalamus R-pSTG L FC",
+  fc_thR_HGr_c   = "Thalamus R-HG R FC",   fc_thR_HGl_c   = "Thalamus R-HG L FC",
   fc_thL_aSTGr_c = "Thalamus L-aSTG R FC", fc_thL_aSTGl_c = "Thalamus L-aSTG L FC",
-  fc_thL_pSTGr_c = "Thalamus L-pSTG R FC", fc_thL_pSTGl_c = "Thalamus L-pSTG L FC"
+  fc_thL_pSTGr_c = "Thalamus L-pSTG R FC", fc_thL_pSTGl_c = "Thalamus L-pSTG L FC",
+  fc_thL_HGr_c   = "Thalamus L-HG R FC"
 )
 
 print_lm_summary <- function(tbl, grp_label) {
@@ -436,7 +444,7 @@ for (yv in outcomes) {
       title_str        = paste0("Linear regression (FC → ", outcome_labels[yv],
                                 "): Full / Male / Female")
     ),
-    width = 14, height = 7, dpi = 300
+    width = 14, height = 9, dpi = 300
   )
   cat("Saved: lm_forest_sex_", ylab, ".png\n", sep = "")
 
@@ -452,7 +460,7 @@ for (yv in outcomes) {
       title_str        = paste0("Linear regression (FC → ", outcome_labels[yv],
                                 "): ASD vs NAC")
     ),
-    width = 14, height = 7, dpi = 300
+    width = 14, height = 9, dpi = 300
   )
   cat("Saved: lm_forest_diag_", ylab, ".png\n", sep = "")
 
@@ -468,7 +476,7 @@ for (yv in outcomes) {
       title_str        = paste0("Linear regression (FC → ", outcome_labels[yv],
                                 "): ASD by sex")
     ),
-    width = 14, height = 7, dpi = 300
+    width = 14, height = 9, dpi = 300
   )
   cat("Saved: lm_forest_asd_sex_", ylab, ".png\n", sep = "")
 
@@ -484,7 +492,7 @@ for (yv in outcomes) {
       title_str        = paste0("Linear regression (FC → ", outcome_labels[yv],
                                 "): NAC by sex")
     ),
-    width = 14, height = 7, dpi = 300
+    width = 14, height = 9, dpi = 300
   )
   cat("Saved: lm_forest_nac_sex_", ylab, ".png\n", sep = "")
 
@@ -498,7 +506,7 @@ for (yv in outcomes) {
       title_str    = paste0("Linear regression (FC → ", outcome_labels[yv],
                             "): diagnosis × sex")
     ),
-    width = 18, height = 7, dpi = 300
+    width = 18, height = 9, dpi = 300
   )
   cat("Saved: lm_forest_4group_", ylab, ".png\n", sep = "")
 }
@@ -612,7 +620,7 @@ for (yv in outcomes) {
                      paste0("scatter_sex_",
                             gsub("[^A-Za-z0-9]", "_", outcome_labels[yv]),
                             ".png"))
-  ggsave(fname, plot = p, width = 18, height = 12, dpi = 300)
+  ggsave(fname, plot = p, width = 24, height = 12, dpi = 300)
   cat("Saved:", basename(fname), "\n")
 }
 
@@ -694,7 +702,7 @@ for (yv in outcomes) {
                      paste0("scatter_diag_",
                             gsub("[^A-Za-z0-9]", "_", outcome_labels[yv]),
                             ".png"))
-  ggsave(fname, plot = p, width = 18, height = 12, dpi = 300)
+  ggsave(fname, plot = p, width = 24, height = 12, dpi = 300)
   cat("Saved:", basename(fname), "\n")
 }
 
@@ -788,7 +796,7 @@ for (yv in outcomes) {
     "Male", yv
   )
   fname_m <- file.path(out_dir, paste0("scatter_diag_male_", ylab, ".png"))
-  ggsave(fname_m, plot = p_male, width = 18, height = 12, dpi = 300)
+  ggsave(fname_m, plot = p_male, width = 24, height = 12, dpi = 300)
   cat("Saved:", basename(fname_m), "\n")
 
   # Female-only
@@ -798,7 +806,7 @@ for (yv in outcomes) {
     "Female", yv
   )
   fname_f <- file.path(out_dir, paste0("scatter_diag_female_", ylab, ".png"))
-  ggsave(fname_f, plot = p_female, width = 18, height = 12, dpi = 300)
+  ggsave(fname_f, plot = p_female, width = 24, height = 12, dpi = 300)
   cat("Saved:", basename(fname_f), "\n")
 }
 
@@ -849,7 +857,7 @@ write_xlsx(
 )
 cat("Saved: lm_FC_sex_diag_results.xlsx\n")
 
-# ---- Section 14: Forest plots — Male vs Female only (new folder) ------------
+# ---- Section 14: Forest plots — Male vs Female only -------------------------
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -871,7 +879,7 @@ for (yv in outcomes) {
 
   fname <- file.path(out_dir,
                      paste0("lm_forest_MaleVsFemale_", ylab, ".png"))
-  ggsave(fname, plot = p, width = 14, height = 7, dpi = 300)
+  ggsave(fname, plot = p, width = 14, height = 9, dpi = 300)
   cat("Saved:", basename(fname), "\n")
 }
 
