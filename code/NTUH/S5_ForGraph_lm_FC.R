@@ -857,7 +857,7 @@ write_xlsx(
 )
 cat("Saved: lm_FC_sex_diag_results.xlsx\n")
 
-# ---- Section 14: Forest plots — Male vs Female only (new folder) ------------
+# ---- Section 14: Forest plots — Male vs Female only -------------------------
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 

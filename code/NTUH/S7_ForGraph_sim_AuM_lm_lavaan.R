@@ -4,7 +4,7 @@
 #                         Covariates: age_c, meanFD_c (within-sex subgroup)
 # Subgroup: females (sex_F = 1) only
 #
-# SE strategy (PROCESS-equivalent, v4):
+# SE strategy (PROCESS-equivalent):
 #
 #   a-path  : lm(M ~ X + covs)           → OLS SE, t-distribution CI and p
 #   b-path  : lm(Y ~ M + X + covs)       → OLS SE, t-distribution CI and p
@@ -12,21 +12,21 @@
 #   total c : lm(Y ~ X + covs)           → OLS SE, t-distribution CI and p
 #   indirect: lavaan sem(se="bootstrap")  → bootstrap SD + percentile CI
 #
-#   This exactly replicates the PROCESS macro (Hayes, 2022) approach:
-#   OLS regression for individual paths, bootstrap only for indirect.
-#   Point estimates are identical across lm and lavaan; SE now matches lm.
+#   This replicates the PROCESS macro (Hayes, 2022) approach: OLS regression
+#   for individual paths, bootstrap only for the indirect effect. Point
+#   estimates are identical across lm and lavaan.
 #
-# v4 fixes (relative to v3):
-#   [Fix 1] BH-FDR now applied to b-path as well (11 tests, one per FC),
-#           matching the treatment of a, cp, and total.
-#   [Fix 2] lavaan sem() uses fixed.x = TRUE (covariates treated as fixed
-#           exogenous variables, consistent with PROCESS macro and lm()).
-#           Reduces bootstrap convergence failures in small subgroups.
-#   [Fix 3] Decomposition sanity check added: warns if |c - (c'+ab)| > 1e-6,
-#           which would indicate inconsistent complete-cases across models.
-#   [Fix 5] Reverted: Z-score standardization is performed on the full sample
-#           (before subsetting) so that male and female z-scores remain on the
-#           same scale — intentional design for cross-sex comparability.
+# Design notes:
+#   * FC pairs: 11 thalamus–auditory pairs with significant group effects
+#     (8 thalamus–STG + right thalamus–HG L/R + left thalamus–HG R).
+#   * BH-FDR is applied across the 11 FCs separately for the a, b, c′ and
+#     total paths; the indirect effect is judged by its bootstrap CI.
+#   * lavaan sem() uses fixed.x = TRUE (covariates treated as fixed exogenous
+#     variables, consistent with PROCESS and lm()).
+#   * Decomposition check: warns if |c - (c'+ab)| > 1e-6, which would
+#     indicate inconsistent complete cases across models.
+#   * Z-scores are computed on the full sample (before sex subsetting) so
+#     that male and female estimates are on the same scale.
 # =============================================================================
 
 # ---- Section 1: Setup -------------------------------------------------------
@@ -198,7 +198,7 @@ run_simple_med <- function(data, x_var, y_var,
   fit_boot <- tryCatch(
     lavaan::sem(model_syn, data = d,
                 se = "bootstrap", bootstrap = R,
-                fixed.x = TRUE,   # [Fix 2] treat covariates as fixed exogenous
+                fixed.x = TRUE,   # treat covariates as fixed exogenous
                                   # (consistent with PROCESS macro / lm(); reduces
                                   #  bootstrap convergence failures in small n)
                 missing = "listwise"),
@@ -267,7 +267,7 @@ run_simple_med <- function(data, x_var, y_var,
   }
 
   # ------------------------------------------------------------------
-  # [Fix 3] Decomposition sanity check: c must equal c' + a*b exactly
+  # Decomposition sanity check: c must equal c' + a*b exactly
   # under OLS (complete-cases must be identical across all three models).
   # A difference > 1e-6 signals that complete.cases diverged between models.
   # ------------------------------------------------------------------
@@ -307,14 +307,13 @@ results_female          <- do.call(rbind, Filter(Negate(is.null), res_female_lis
 results_female$subgroup <- "Female"
 
 # ---- Section 5b: BH-FDR correction -----------------------------------------
-# [Fix 1] b-path is now included in FDR correction.
-#   Each FC produces its own lm_y (Y ~ M + X + covs), so b varies across
-#   the 11 FCs and constitutes 11 independent tests — the same as a, cp, total.
+# Each FC produces its own lm_y (Y ~ M + X + covs), so b varies across
+# the 11 FCs and constitutes 11 independent tests — the same as a, cp, total.
 # - a, b, cp, total : 11 independent tests → BH across 11 FCs
 # - indirect        : significance by bootstrap CI, no p-value → no FDR
 
 results_female$p_fdr <- NA_real_
-for (lbl in c("a", "b", "cp", "total")) {   # [Fix 1] "b" added
+for (lbl in c("a", "b", "cp", "total")) {
   idx <- which(results_female$label == lbl)
   if (length(idx) > 0)
     results_female$p_fdr[idx] <- p.adjust(results_female$pval[idx],
@@ -484,7 +483,7 @@ fem_res          <- results_female
 fem_res$FC_label <- unname(fc_label_map[fem_res$x_var])
 
 reg_fem      <- fem_res[fem_res$label %in% c("a", "b", "cp", "total"), ]
-# [Fix 1] All four paths (a, b, cp, total) now use BH-FDR corrected stars.
+# All four paths (a, b, cp, total) use BH-FDR corrected stars.
 reg_fem$cell <- sprintf("%.3f ± %.3f%s", reg_fem$est, reg_fem$se,
                         fdr_stars(reg_fem$p_fdr))
 
@@ -522,10 +521,10 @@ legend_fem <- data.frame(
     "CI source (ab)",
     "Stars (a, b, cp, total)",
     "Stars (ab)",
-    "[v4 Fix 1] b-path FDR",
-    "[v4 Fix 2] lavaan fixed.x",
-    "[v4 Fix 3] Decomp check",
-    "[v4 Fix 5] Standardization"
+    "b-path FDR",
+    "lavaan fixed.x",
+    "Decomposition check",
+    "Standardization"
   ),
   Description = c(
     "estimate ± SE; stars from BH-FDR corrected t-test p-value",
@@ -536,7 +535,7 @@ legend_fem <- data.frame(
     "95% percentile bootstrap CI from lavaan parameterestimates(boot.ci.type='perc')",
     "* p_fdr<.05  ** p_fdr<.01  *** p_fdr<.001 — BH-FDR across 11 FCs within each label",
     "* = 95% percentile bootstrap CI excludes zero",
-    "b-path now included in BH-FDR (11 tests, one per FC); previously uncorrected",
+    "b-path included in BH-FDR (11 tests, one per FC)",
     "fixed.x = TRUE: covariates treated as fixed exogenous (matches PROCESS; reduces bootstrap failures)",
     "c = c' + a*b sanity check; warnings printed to console if |diff| > 1e-6",
     "Z-scores computed on the full sample before sex subsetting (whole-sample SD/mean) — intentional for cross-sex comparability"
@@ -554,9 +553,4 @@ writexl::write_xlsx(
 cat("Female summary Excel saved: sim_AuM_female_summary_v4.xlsx\n")
 
 cat("\n====== Done. All outputs written to:\n", out_dir, "\n")
-cat("v4 key changes (relative to v3):\n")
-cat("  [Fix 1] BH-FDR now applied to b-path (11 tests across FCs).\n")
-cat("  [Fix 2] lavaan sem() uses fixed.x = TRUE (matches PROCESS macro).\n")
-cat("  [Fix 3] Decomposition sanity check: warns if |c - (c'+ab)| > 1e-6.\n")
-cat("  [Fix 5] Z-score standardization: whole-sample (reverted to original design).\n")
 sessionInfo()
