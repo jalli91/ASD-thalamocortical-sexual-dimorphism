@@ -4,8 +4,11 @@
 % first pass in S1_ABIDE_ASD_preprocess_multisite.m failed:
 %   fa29613, fa29623, fa29628
 % IP subjects have up to four rest runs (rest_1 ... rest_4 in session_1);
-% each run is processed as a separate CONN project named
-% <subject>_session_1_rest_<n> in ImageFiles/ABIDEII-IP_1/batch_output/.
+% each run is processed as a separate CONN project in
+% ImageFiles/ABIDEII-IP_1/batch_output/.  The rest_1 project is named
+% <subject>_session_1 (e.g. fa29613_session_1), the standard name read by
+% S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m; further runs are named
+% <subject>_session_1_rest_<n>.
 %
 % Of these subjects, only fa29613 (session 1, rest_1) is in the final matched
 % sample used in the article.
@@ -307,7 +310,14 @@ for inst_idx = 1:length(inst_dirs)
                 % ---------------------------------------------------------
                 % CONN PROJECT FILE — named per subject/session/run
                 % ---------------------------------------------------------
-                proj_name = sprintf('%s_%s_%s.mat', subj_id, ses_name, run_name);
+                % rest_1 (the run used in the analyses) gets the standard
+                % <subject>_<session> name that S4 reads, e.g.
+                % fa29613_session_1; any further runs keep a _rest_<n> suffix.
+                if strcmp(run_name, 'rest_1')
+                    proj_name = sprintf('%s_%s.mat', subj_id, ses_name);
+                else
+                    proj_name = sprintf('%s_%s_%s.mat', subj_id, ses_name, run_name);
+                end
                 proj_path = fullfile(siteOutDir, proj_name);
 
                 if exist(proj_path, 'file')
