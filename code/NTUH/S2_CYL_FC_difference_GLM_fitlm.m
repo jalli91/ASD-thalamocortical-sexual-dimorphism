@@ -1,8 +1,7 @@
 %  S2_CYL_FC_difference_GLM_fitlm.m
 %
 %  NTUH cohort: thalamo-cortical FC group / sex / group x sex GLM
-%  (Figure 2; Tables S3-S5), plus the female simple group effect from the
-%  same full model.
+%  (Figure 2; Tables S3-S5).
 %
 %  MODEL (per ROI pair; article Section 2.5), sex and group effect coded:
 %      Sex_c   = +0.5 male,  -0.5 female
@@ -11,7 +10,6 @@
 %      bG = group main effect (unweighted average over sexes)
 %      bS = sex main effect   (unweighted average over groups)
 %      bI = (M-ASD - M-NAC) - (F-ASD - F-NAC)
-%      female simple group effect = bG - 0.5*bI
 %
 %  Sex-stratified models (Figure 3; Tables S6-S7) are in
 %  S3_CYL_FC_difference_GLM_fitlm_sex.m.
@@ -27,7 +25,6 @@
 %    FC_test                 group main effect (ASD - NAC)
 %    FC_test_sex             sex main effect (male - female)
 %    FC_test_interact        group x sex interaction
-%    FC_test_simple_female   ASD - NAC within females (contrast, full model)
 %  Test_<contrast>_<modality> tables for ThaSoma / ThaAu / ThaVi / ThaIns.
 
 clear all
@@ -128,7 +125,7 @@ end
 [dim1, dim2, ~] = size(FC_All);
 
 %% ------------------------------------------------------------------------
-%  4. Effect-coded full model + simple effects
+%  4. Effect-coded full model
 %  ------------------------------------------------------------------------
 Sex_c   = Sex01   - 0.5;     % +0.5 male,  -0.5 female
 Group_c = Group01 - 0.5;     % +0.5 ASD,   -0.5 NAC
@@ -136,22 +133,15 @@ FORMULA_FULL = 'FC ~ Age + MeanFD + Sex_c*Group_c';
 VN_FULL      = {'Age', 'MeanFD', 'Sex_c', 'Group_c', 'FC'};
 XFull        = [Age, MeanFD, Sex_c, Group_c];
 
-mdlTmp = fitlm(XFull, randn(SubNum, 1), FORMULA_FULL, 'VarNames', VN_FULL);  % names only
-coefNames = mdlTmp.CoefficientNames;
-clear mdlTmp
-L_female = double(strcmp(coefNames, 'Group_c')) - 0.5 * double(strcmp(coefNames, 'Sex_c:Group_c'));
-
 FC_test               = cell(dim1, dim2);
 FC_test_sex           = cell(dim1, dim2);
 FC_test_interact      = cell(dim1, dim2);
-FC_test_simple_female = cell(dim1, dim2);
 fprintf('Fitting %d ROI pairs...\n', dim1 * dim2 - min(dim1, dim2));
 tic
 for i = 1:dim1
     for j = 1:dim2
         if i == j
-            [FC_test{i,j}, FC_test_sex{i,j}, FC_test_interact{i,j}, ...
-             FC_test_simple_female{i,j}] = deal(nan);
+            [FC_test{i,j}, FC_test_sex{i,j}, FC_test_interact{i,j}] = deal(nan);
             continue
         end
         y   = squeeze(FC_All(i, j, :));
@@ -162,7 +152,6 @@ for i = 1:dim1
         FC_test{i,j}               = coef_row(mdl, 'Group_c');
         FC_test_sex{i,j}           = coef_row(mdl, 'Sex_c');
         FC_test_interact{i,j}      = coef_row(mdl, 'Sex_c:Group_c');
-        FC_test_simple_female{i,j} = contrast_row(mdl, L_female);
     end
 end
 fprintf('  done in %.1f s\n', toc);
@@ -254,8 +243,7 @@ modalities = { ...
 contrasts = { ...
     'Test',               'group (main)',          FC_test; ...
     'Test_sex',           'sex (main)',            FC_test_sex; ...
-    'Test_interact',      'group*sex',             FC_test_interact; ...
-    'Test_simple_female', 'female group (simple)', FC_test_simple_female};
+    'Test_interact',      'group*sex',             FC_test_interact};
 
 for c = 1:size(contrasts, 1)
     for m = 1:size(modalities, 1)
@@ -279,14 +267,4 @@ function row = coef_row(mdl, name)
     ci  = coefCI(mdl, 0.05);
     row = [mdl.Coefficients.Estimate(k), mdl.Coefficients.Estimate(k) - ci(k, 1), ...
            mdl.Coefficients.pValue(k)];
-end
-
-function row = contrast_row(mdl, L)
-% [estimate, 95% CI half-width, p] of the linear combination L*beta.
-    L   = L(:)';
-    est = L * mdl.Coefficients.Estimate;
-    se  = sqrt(L * mdl.CoefficientCovariance * L');
-    hw  = tinv(0.975, mdl.DFE) * se;
-    p   = coefTest(mdl, L);
-    row = [est, hw, p];
 end

@@ -8,9 +8,8 @@
 %      Group_c = +0.5 ASD,   -0.5 control
 %      FC = b0 + bA*Age + bF*MeanFD + bS*Sex_c + bG*Group_c + bI*Sex_c*Group_c
 %  Group_c and Sex_c are main effects (averaged over the other factor with
-%  equal cell weights); the sex-specific (simple) group effects are obtained
-%  from the same full model via linear contrasts.  Sex-stratified models
-%  (FC ~ Age + MeanFD + Group) are fitted in addition.  No site covariates.
+%  equal cell weights).  Sex-stratified models (FC ~ Age + MeanFD + Group)
+%  are fitted in addition.  No site covariates.
 %
 %  IMPLEMENTATION NOTES
 %    * ROI matrices: NTUH CONN outputs are 171 x 172 (164 atlas ROIs + 7
@@ -31,8 +30,6 @@
 %    FC_test                 group main effect (ASD - control)    full model
 %    FC_test_sex             sex main effect (male - female)      full model
 %    FC_test_interact        sex x group interaction              full model
-%    FC_test_simple_female   ASD - control within females         full model, contrast
-%    FC_test_simple_male     ASD - control within males           full model, contrast
 %    FC_test_female          ASD - control, female-only model     FC ~ Age + MeanFD + Group
 %    FC_test_male            ASD - control, male-only model       FC ~ Age + MeanFD + Group
 %  Excel workbook GLM_results/ABIDE+fullNTUH_ThaCor_nosite_effectcoded<suffix>.xlsx
@@ -291,11 +288,10 @@ end
 %      bG = [(F-ASD - F-Ctrl) + (M-ASD - M-Ctrl)] / 2   group MAIN effect
 %      bS = [(M-Ctrl - F-Ctrl) + (M-ASD - F-ASD)] / 2   sex MAIN effect
 %      bI = (M-ASD - M-Ctrl) - (F-ASD - F-Ctrl)
-%      female simple group effect = bG - 0.5*bI ;  male = bG + 0.5*bI
 %  (main effects are unweighted averages over the two levels of the other
 %  factor, i.e. not weighted by the unequal cell sizes).  Age and MeanFD
 %  are entered uncentred; centring would change only the intercept.
-%  No site covariates (as in the "no_site" original).
+%  No site covariates.
 Subj.Sex_c   = 0.5 * (Subj.Sex   == "M")   - 0.5 * (Subj.Sex   == "F");
 Subj.Group_c = 0.5 * (Subj.Group == "ASD") - 0.5 * (Subj.Group == "CTRL");
 Subj.Group01 = double(Subj.Group == "ASD");
@@ -315,20 +311,12 @@ fprintf('Full design: %d x %d, rank %d (with intercept)\n', N, size(XFull, 2) + 
         rank([ones(N, 1), XFull, XFull(:, 3) .* XFull(:, 4)]));
 fprintf('Within-sex subgroups -- Male: %d, Female: %d\n', sum(isM), sum(isF));
 
-mdlTmp = fitlm(XFull, randn(N, 1), FORMULA_FULL, 'VarNames', VN_FULL);   % dummy fit, only for names
-coefNamesFull = mdlTmp.CoefficientNames;
-clear mdlTmp
-L_female = double(strcmp(coefNamesFull, 'Group_c')) - 0.5 * double(strcmp(coefNamesFull, 'Sex_c:Group_c'));
-L_male   = double(strcmp(coefNamesFull, 'Group_c')) + 0.5 * double(strcmp(coefNamesFull, 'Sex_c:Group_c'));
-
 %% ------------------------------------------------------------------------
-%  5. Full effect-coded model + simple effects, and sex-stratified models
+%  5. Full effect-coded model and sex-stratified models
 %  ------------------------------------------------------------------------
 FC_test               = cell(dim1, dim2);
 FC_test_sex           = cell(dim1, dim2);
 FC_test_interact      = cell(dim1, dim2);
-FC_test_simple_female = cell(dim1, dim2);
-FC_test_simple_male   = cell(dim1, dim2);
 FC_test_male          = cell(dim1, dim2);
 FC_test_female        = cell(dim1, dim2);
 mdlInfo = struct();
@@ -338,7 +326,6 @@ for i = 1:dim1
     for j = 1:dim2
         if i == j
             [FC_test{i,j}, FC_test_sex{i,j}, FC_test_interact{i,j}, ...
-             FC_test_simple_female{i,j}, FC_test_simple_male{i,j}, ...
              FC_test_male{i,j}, FC_test_female{i,j}] = deal(nan);
             continue
         end
@@ -349,8 +336,6 @@ for i = 1:dim1
         FC_test{i,j}               = coef_row(mdl, 'Group_c');        % group main effect
         FC_test_sex{i,j}           = coef_row(mdl, 'Sex_c');          % sex main effect
         FC_test_interact{i,j}      = coef_row(mdl, 'Sex_c:Group_c');  % interaction
-        FC_test_simple_female{i,j} = contrast_row(mdl, L_female);     % ASD-Ctrl in females
-        FC_test_simple_male{i,j}   = contrast_row(mdl, L_male);       % ASD-Ctrl in males
 
         % --- sex-stratified models (no sex term, no interaction) ----------
         mdlM = fitlm(XMale, y(isM), FORMULA_STRAT, 'VarNames', VN_STRAT);
@@ -497,8 +482,6 @@ contrasts = { ...   % output prefix, title, result array
     'Test',               'group (main)',          FC_test; ...
     'Test_sex',           'sex (main)',            FC_test_sex; ...
     'Test_interact',      'group*sex',             FC_test_interact; ...
-    'Test_simple_female', 'female group (simple)', FC_test_simple_female; ...
-    'Test_simple_male',   'male group (simple)',   FC_test_simple_male; ...
     'Test_female',        'female group (strat.)', FC_test_female; ...
     'Test_male',          'male group (strat.)',   FC_test_male};
 
@@ -545,10 +528,9 @@ for k = 1:numel(fn)
 end
 
 %% ------------------------------------------------------------------------
-%  9. Excel export (same layout as the original loop script)
+%  9. Excel export
 %  ------------------------------------------------------------------------
-%  All    : full-model group / sex / interaction, then female / male simple
-%           effects from the same model, per modality
+%  All    : full-model group / sex / interaction, per modality
 %  Female : female-only stratified model
 %  Male   : male-only stratified model
 fprintf('\n  Exporting results to Excel...\n');
@@ -558,7 +540,7 @@ if exist(outputFile, 'file'), delete(outputFile); end   % this script's own file
 
 allList = {};
 for m = 1:size(modalities, 1)
-    for p = {'Test', 'Test_sex', 'Test_interact', 'Test_simple_female', 'Test_simple_male'}
+    for p = {'Test', 'Test_sex', 'Test_interact'}
         v = sprintf('%s_%s', p{1}, modalities{m, 1});
         allList(end+1, :) = {v, Results.(v)}; %#ok<AGROW>
     end
@@ -624,17 +606,6 @@ function row = coef_row(mdl, name)
     ci  = coefCI(mdl, 0.05);
     row = [mdl.Coefficients.Estimate(k), mdl.Coefficients.Estimate(k) - ci(k, 1), ...
            mdl.Coefficients.pValue(k)];
-end
-
-function row = contrast_row(mdl, L)
-% [estimate, 95% CI half-width, p] of the linear combination L*beta.
-% SE = sqrt(L*Cov*L'); p from coefTest (1-df F test == two-sided t test).
-    L   = L(:)';
-    est = L * mdl.Coefficients.Estimate;
-    se  = sqrt(L * mdl.CoefficientCovariance * L');
-    hw  = tinv(0.975, mdl.DFE) * se;
-    p   = coefTest(mdl, L);
-    row = [est, hw, p];
 end
 
 function tbl = call_sub_extract(label, idx1, idx2, name1, name2, test_matrix)

@@ -93,7 +93,7 @@ Scripts are prefixed `S1…S7` in the intended order of execution within each ar
 |---|---|---|
 | `NTUH/S1_CYL_batch_denoising_analysis_loop_for_ASD.m` | Spatial preprocessing was done beforehand in the CONN graphical interface with CONN's default MNI pipeline (realignment & unwarp, slice-timing correction, ART outlier detection, direct segmentation & normalisation, structural segmentation & normalisation, smoothing); the only change from the defaults was a 6-mm FWHM smoothing kernel. The steps and the resulting files are documented in the script header. The script itself runs CONN denoising + first-level ROI-to-ROI analysis per subject (band-pass 0.01–0.08 Hz; WM/CSF principal components, six realignment parameters, ART scrubbing regressors, rest-condition effects). | §2.4 *Image acquisition and preprocessing* |
 | `NTUH/motion_analx.m`, `NTUH/outlier_summary.m` | Mean framewise displacement (rotations converted to mm on a 50-mm sphere) and scrubbed-frame proportions. These were used for the mean-FD exclusion (> 2 SD above the sample mean) and the < 10 % scrubbing check. | §2.1 *Participants*; §2.4 |
-| `NTUH/S2_CYL_FC_difference_GLM_fitlm.m` | Whole-sample effect-coded GLM per ROI pair: `FC ~ Age + MeanFD + Sex + Group + Sex×Group` with Group = ±0.5 and Sex = ±0.5 (see [Statistical settings](#statistical-settings)). It exports β, the 95 % CI half-width and p for the group main effect, sex main effect and interaction, and also the female simple group effect as a linear contrast of the same model. Results cover thalamus × {auditory, somatosensory, visual, insular} ROI sets. | §2.5; Figure 2; Tables S3–S5 |
+| `NTUH/S2_CYL_FC_difference_GLM_fitlm.m` | Whole-sample effect-coded GLM per ROI pair: `FC ~ Age + MeanFD + Sex + Group + Sex×Group` with Group = ±0.5 and Sex = ±0.5 (see [Statistical settings](#statistical-settings)). It exports β, the 95 % CI half-width and p for the group main effect, sex main effect and interaction. Results cover thalamus × {auditory, somatosensory, visual, insular} ROI sets. | §2.5; Figure 2; Tables S3–S5 |
 | `NTUH/S3_CYL_FC_difference_GLM_fitlm_sex.m` | Sex-stratified GLM within each sex: `FC ~ Age + MeanFD + Group`. | Figure 3; Tables S6–S7 |
 | `NTUH/S4_CYL_FC_difference_raw.m` | Extracts raw (Fisher-z) FC values per subject per thalamus × sensory ROI pair. These values are the FC input to all brain–behaviour and mediation models (assembled into the R input sheet by hand; see [Manual steps](#manual-steps-not-scripted)). | Input to S5–S7 |
 | `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on the AASP auditory subscore and the SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates are age, mean FD, and sex in mixed-sex groups, and age and mean FD only within each sex. BH-FDR is applied within each subgroup and outcome across the same 11 thalamus–auditory pairs used in S7 (8 thalamus–STG + 3 thalamus–HG). The script also produces forest and scatter plots. | §2.6; Figures 4 and 5 |
@@ -108,7 +108,7 @@ Scripts are prefixed `S1…S7` in the intended order of execution within each ar
 | `ABIDE/rescue/*.m` | Targeted re-runs for subjects that were missing or produced empty first-level output in the main pass (`ABIDE_OILH_preprocess_rescue.m`, `ABIDE_empty_analysis_rescue.m`, `ABIDE_IP_rerun.m`). Same pipeline, restricted subject lists. | — |
 | `ABIDE/S2_ABIDE_motion_profiles_report.m` | Builds the motion/phenotype profile table (mean FD, scrubbed frames, scrub proportion, age, FIQ, site one-hot columns) that feeds the matching step. | Input to S3 |
 | `ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R` | Propensity-score matching that constructs the ABIDE combined sample (`MatchIt`, `method = "nearest"`, `distance = "glm"`). See [Matching design](#matching-design) below. | §2.2; Supplementary *Selection of ABIDE combined sample*; Table S2 |
-| `ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m` | Re-runs the effect-coded GLM on the matched combined sample: group / sex / group×sex main effects and female / male simple effects from the full model, plus the sex-stratified models. It runs once for every matched profile file found and exports one Excel workbook per profile (`All` / `Female` / `Male` sheets, BH-FDR q values) and one heat map per contrast × modality. | §3.4; Figure S1; Tables S8–S10 |
+| `ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m` | Re-runs the effect-coded GLM on the matched combined sample: group / sex / group×sex terms from the full model, plus the sex-stratified models. It runs once for every matched profile file found and exports one Excel workbook per profile (`All` / `Female` / `Male` sheets, BH-FDR q values) and one heat map per contrast × modality. | §3.4; Figure S1; Tables S8–S10 |
 
 ### Matching design
 
@@ -187,8 +187,6 @@ indices matches the number of display names.
 
 - FC values are bivariate correlations, Fisher z-transformed, taken from CONN first-level output.
 - GLMs are fitted with MATLAB `fitlm`; 95 % confidence intervals come from `coefCI(model, 0.05)`.
-  Simple effects are linear contrasts of the full model (estimate `L·β`, SE `sqrt(L·Cov·L')`,
-  p from `coefTest`).
 - Multiple comparisons use Benjamini–Hochberg FDR at **q = 0.05**. For the FC GLMs it is applied
   **within each sensory modality** (`sub_extract.m`). For the brain–behaviour and mediation
   analyses it is applied across the 11 thalamus–auditory pairs with significant group effects
@@ -222,7 +220,6 @@ FC = β0 + βgroup·Group + βsex·Sex + βgroup×sex·(Group × Sex) + βage·A
 - **βsex** is the male − female difference averaged over the two diagnostic groups.
 - **βgroup×sex** is (male ASD − male NAC) − (female ASD − female NAC). βgroup×sex < 0 means the
   ASD hyperconnectivity is attenuated in males relative to females.
-- The female and male simple group effects are βgroup − ½βgroup×sex and βgroup + ½βgroup×sex.
 
 The sex-stratified models (`NTUH/S3`, and the `Female` / `Male` sheets of `ABIDE/S4`) contain no
 interaction term. Their group coefficient is therefore identical whether group is coded 0/1 or
@@ -254,8 +251,7 @@ Subject folder names carry group and sex:
 
 ## Software requirements
 
-**MATLAB** (the Statistics and Machine Learning Toolbox is required for `fitlm` / `coefCI` /
-`coefTest`), with **SPM12** ([RRID:SCR_002592](https://www.nitrc.org/projects/spm)) and the
+**MATLAB** (the Statistics and Machine Learning Toolbox is required for `fitlm` / `coefCI`), with **SPM12** ([RRID:SCR_002592](https://www.nitrc.org/projects/spm)) and the
 **CONN toolbox** v21+ ([RRID:SCR_009550](https://www.conn-toolbox.org/)) on the path. CONN v21+
 is recommended for native `.nii.gz` support; earlier versions need the ABIDE images decompressed
 first.
