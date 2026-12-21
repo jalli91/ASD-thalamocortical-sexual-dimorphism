@@ -66,7 +66,6 @@ Headline findings reproduced by this code:
     │   ├── S2_ABIDE_motion_profiles_report.m
     │   ├── S3_ABIDE_MatchIt_NTUH_skipIQ.R
     │   ├── S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m
-    │   ├── S4b_ABIDE_ThaCor_GLM_ABIDE_loop_no_site.m
     │   └── rescue/         Re-run scripts for subjects that failed the main pass
     └── NTUH/               NTUH-only arm
         ├── S1_CYL_batch_denoising_analysis_loop_for_ASD.m
@@ -110,7 +109,6 @@ Scripts are prefixed `S1…S7` in the intended order of execution within each ar
 | `ABIDE/S2_ABIDE_motion_profiles_report.m` | Builds the motion/phenotype profile table (mean FD, scrubbed frames, scrub proportion, age, FIQ, site one-hot columns) that feeds the matching step. | Input to S3 |
 | `ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R` | Propensity-score matching that constructs the ABIDE combined sample (`MatchIt`, `method = "nearest"`, `distance = "glm"`). See [Matching design](#matching-design) below. | §2.2; Supplementary *Selection of ABIDE combined sample*; Table S2 |
 | `ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m` | Re-runs the effect-coded GLM on the matched combined sample: group / sex / group×sex main effects and female / male simple effects from the full model, plus the sex-stratified models. It runs once for every matched profile file found and exports one Excel workbook per profile (`All` / `Female` / `Male` sheets, BH-FDR q values) and one heat map per contrast × modality. | §3.4; Figure S1; Tables S8–S10 |
-| `ABIDE/S4b_ABIDE_ThaCor_GLM_ABIDE_loop_no_site.m` | Same model as S4, run on ABIDE-only matched profiles (`use_profile_ABIDE_matched*.xlsx`, without NTUH participants). This is a sensitivity analysis and is not reported in the article. | — |
 
 ### Matching design
 
@@ -289,7 +287,7 @@ of the working environment rather than oversights.
 4. **`sub_extract.m` exists in two signatures.** The copy in this repository
    (`NTUH/sub_extract.m`) takes 5 arguments and is called by `NTUH/S2` and `NTUH/S3`. A
    6-argument variant with a leading title argument lived next to the ABIDE scripts on the
-   analysis volume and is not mirrored here. `ABIDE/S4` and `S4b` call it
+   analysis volume and is not mirrored here. `ABIDE/S4` calls it
    through a wrapper (`call_sub_extract`) that works with either version. The FDR logic is the
    same in both.
 
@@ -299,7 +297,7 @@ of the working environment rather than oversights.
    subjects (ignoring the atlas prefix) and never passes NaN-padded values to `fitlm`. All ROIs
    analysed lie inside this common block.
 
-6. **Safety checks in the GLM scripts.** By default, `ABIDE/S4` and `S4b` stop with an
+6. **Safety checks in the GLM scripts.** By default, `ABIDE/S4` stops with an
    error in any of these cases: a profile subject has no CONN result (`ALLOW_MISSING = false`),
    a profile ID is duplicated, folder prefixes disagree with the profile's Sex or GROUP, or
    `fitlm` drops observations.
