@@ -1,24 +1,10 @@
-%  S2_CYL_FC_difference_GLM_fitlm_effectcoded.m
+%  S2_CYL_FC_difference_GLM_fitlm.m
 %
-%  NTUH cohort: thalamo-cortical FC group / sex / group x sex GLM with an
-%  EFFECT-CODED design (Figure 2; Tables S3-S5), plus the sex-specific simple
-%  group effects from the same full model.
+%  NTUH cohort: thalamo-cortical FC group / sex / group x sex GLM
+%  (Figure 2; Tables S3-S5), plus the sex-specific simple group effects from
+%  the same full model.
 %
-%  Replaces legacy/S2_CYL_FC_difference_GLM_fitlm_dummycoded.m.
-%  GLM coding and contrasts are the same as in
-%  ../ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site_effectcoded.m.
-%
-%  WHY EFFECT CODING
-%  -----------------
-%  The legacy script fitted, per ROI pair,
-%        FC ~ age + meanFD + sex + group + sex*group
-%  with 0/1 dummy codes (sex: male 1 / female 0; group: ASD 1 / NAC 0).  With
-%  the product term in the model, the "group" coefficient is the ASD-vs-NAC
-%  difference at sex = 0 (FEMALES only), and "sex" is the male-vs-female
-%  difference in NAC only.  The interaction coefficient does not depend on
-%  the coding.
-%
-%  Here (as reported in the published article, Section 2.5):
+%  MODEL (per ROI pair; article Section 2.5), sex and group effect coded:
 %      Sex_c   = +0.5 male,  -0.5 female
 %      Group_c = +0.5 ASD,   -0.5 NAC
 %      FC = b0 + bA*Age + bF*MeanFD + bS*Sex_c + bG*Group_c + bI*Sex_c*Group_c
@@ -26,19 +12,14 @@
 %      bS = sex main effect   (unweighted average over groups)
 %      bI = (M-ASD - M-NAC) - (F-ASD - F-NAC)
 %      female simple group effect = bG - 0.5*bI ;  male = bG + 0.5*bI
-%  The full-model fit (and therefore bI, residuals, R^2) is identical to the
-%  legacy model; only the meaning of the lower-order coefficients changes.
 %
 %  Sex-stratified models (Figure 3; Tables S6-S7) are in
-%  S3_CYL_FC_difference_GLM_fitlm_sex.m.  They contain no interaction, so the
-%  group coefficient is the same whether group is coded 0/1 or +/-0.5.
+%  S3_CYL_FC_difference_GLM_fitlm_sex.m.
 %
-%  SAFEGUARDS added relative to the legacy script
+%  CHECKS
 %    * number of profile rows must equal number of CONN subject folders
 %    * profile GROUP is checked against the folder prefix (conn_1 = NAC,
-%      conn_2 = ASD) and profile Sex against gender_index.xlsx, so a row
-%      misalignment between the profile sheet and the folder order stops the
-%      script instead of silently mis-assigning covariates
+%      conn_2 = ASD) and profile Sex against gender_index.xlsx
 %    * fitlm must never drop observations
 %
 %  OUTPUT (each cell = [beta, 95% CI half-width, p]; diagonal = NaN;
@@ -66,7 +47,7 @@ if isempty(which('fdr_BH'))
 end
 
 %% ------------------------------------------------------------------------
-%  1. Subject folders: conn_1* = NAC, conn_2* = ASD (same order as legacy)
+%  1. Subject folders: conn_1* = NAC, conn_2* = ASD
 %  ------------------------------------------------------------------------
 file_list = dir(dataDir);
 files_NAC = {};
@@ -84,7 +65,7 @@ SubNum    = numel(files_All);
 folderGroup01 = [zeros(numel(files_NAC), 1); ones(numel(files_ASD), 1)];   % ASD = 1
 
 %% ------------------------------------------------------------------------
-%  2. Covariates from All_profile.xlsx (row i+1 <-> files_All{i}, as legacy)
+%  2. Covariates from All_profile.xlsx (row i+1 <-> files_All{i})
 %     col 2 = age (text, first 5 chars), col 3 = meanFD,
 %     col 4 = sex (M1F0), col 5 = group (ASD1 NAC0)
 %  ------------------------------------------------------------------------
@@ -191,7 +172,7 @@ end
 fprintf('  done in %.1f s\n', toc);
 
 %% ------------------------------------------------------------------------
-%  5. ROI selection (unchanged from the legacy script)
+%  5. ROI selection
 %  ------------------------------------------------------------------------
 % Somatosensory
 ROI_soma_index = [];

@@ -1,68 +1,33 @@
-%  ABIDE_ThaCor_GLM_ABIDE_loop_no_site_effectcoded.m
+%  S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m
 %
-%  ABIDE-ONLY version of ABIDE_ThaCor_GLM_NTUH_loop_no_site_effectcoded.m:
-%  identical except that it reads use_profile_ABIDE_matched*.xlsx instead of
-%  use_profile_ABIDE+fullNTUH_matched*.xlsx and writes ABIDE_ThaCor_nosite_effectcoded<suffix>.xlsx.
+%  Thalamo-cortical FC group comparison in the pooled ABIDE + NTUH matched
+%  samples (one run per use_profile_ABIDE+fullNTUH_matched*.xlsx).
 %
-%  Thalamo-cortical FC group comparison in the ABIDE-only matched
-%  samples (one run per use_profile_ABIDE_matched*.xlsx) with an
-%  EFFECT-CODED sex x group GLM, no site covariates.
+%  MODEL (per ROI pair), sex and group effect coded:
+%      Sex_c   = +0.5 male,  -0.5 female
+%      Group_c = +0.5 ASD,   -0.5 control
+%      FC = b0 + bA*Age + bF*MeanFD + bS*Sex_c + bG*Group_c + bI*Sex_c*Group_c
+%  Group_c and Sex_c are main effects (averaged over the other factor with
+%  equal cell weights); the sex-specific (simple) group effects are obtained
+%  from the same full model via linear contrasts.  Sex-stratified models
+%  (FC ~ Age + MeanFD + Group) are fitted in addition.  No site covariates.
 %
-%  Derived from ABIDE_ThaCor_GLM_NTUH_loop_no_site.m (left untouched so old
-%  and new results can be compared).  GLM coding and simple-effect
-%  contrasts follow NTUH_Code/CYL_FC_difference_GLM_fitlm_effectcoded_validate.m.
-%
-%  FAST VERSION: identical to ABIDE_ThaCor_GLM_ABIDE_loop_no_site_effectcoded_validate.m
-%  except that the validation section (old dummy vs new effect coding, refit
-%  of every ROI pair, ~5 min per profile) is removed.  Results and the
-%  Excel output (same file name) are identical; run the _validate version
-%  when the data or the model change.
-%
-%  WHY THIS SCRIPT EXISTS
-%  ----------------------
-%  The original model, per ROI pair,
-%        FC ~ age + meanFD + sex + group + sex*group
-%  used 0/1 dummy codes (sex: male 1 / female 0; group: ASD 1 / control 0).
-%  With the sex*group product in the model, the "group" coefficient is the
-%  ASD-vs-control difference at sex = 0 (FEMALES only), a simple effect, not
-%  the group main effect; likewise "sex" is the male-vs-female difference in
-%  controls only.  The interaction coefficient is unaffected by the coding.
-%
-%  Here sex and group are effect coded (+0.5 / -0.5), so Group_c and Sex_c
-%  are main effects (averaged over the other factor with equal cell
-%  weights), the interaction keeps its meaning, and the sex-specific
-%  (simple) group effects are obtained from the same full model via linear
-%  contrasts.  The _validate version of this script proves, for every ROI
-%  pair, that the old and new models are the same model re-parameterised.
-%
-%  OTHER CHANGES vs ABIDE_ThaCor_GLM_NTUH_loop_no_site.m
+%  IMPLEMENTATION NOTES
 %    * ROI matrices: NTUH CONN outputs are 171 x 172 (164 atlas ROIs + 7
-%      Yeo2011 networks), ABIDE outputs 164 x 167 (164 atlas ROIs + Grey
-%      Matter / QC targets).  The old script padded the ABIDE matrices with
-%      NaN to 171 x 172, so rows/cols 165+ mixed different targets.  Here the
-%      matrices are cropped to the ROIs that are IDENTICAL (by name, atlas
-%      prefix such as "HO_atlas." / "Default_atlas." ignored) for every
-%      subject, so no NaN padding is ever fed to fitlm.  All ROIs used below
-%      (thalamus, soma, auditory, visual, insula) lie inside this common set.
-%    * Covariates read by column name; sex/group mapped to labels once and
-%      cross-checked against the folder prefix (m/f, a/c) and, if present,
+%      Yeo2011 networks), ABIDE outputs 164 x 167.  Matrices are cropped to
+%      the ROIs that are identical (by name, atlas prefix such as "HO_atlas." /
+%      "Default_atlas." ignored) for every subject; all ROIs analysed lie
+%      inside this common set.
+%    * Covariates are read by column name; sex/group are mapped to labels once
+%      and cross-checked against the folder prefix (m/f, a/c) and, if present,
 %      the is_ASD / is_Female columns.
-%    * CONN session chosen from the profile's Session column (was: session 1
-%      whenever it existed).
-%    * Subjects without a CONN result raise an error by default (the matched
-%      design would otherwise silently change); set ALLOW_MISSING = true to
-%      drop them with a warning as before.
+%    * The CONN session is taken from the profile's Session column.
+%    * Subjects without a CONN result raise an error by default; set
+%      ALLOW_MISSING = true to drop them with a warning.
 %    * fitlm must never drop observations (checked per ROI pair).
-%    * Design matrix without the 14 all-zero columns of the old script; with
-%      them fitlm computed p values with df = N - 20 instead of N - 6
-%      (beta / CI unaffected; checked in the _validate version).
-%    * NTUH / ABIDE cell counts taken from the Site column (the old counts
-%      used empty site-dummy columns and therefore counted everybody).
-%    * Output file suffix parsed with a regexp (the old fixed-length cut gave
-%      names such as "..._nositeched_AM_3_0.1_y.xlsx").
 %
 %  OUTPUTS per profile (each cell of every FC_test* array = [beta, 95% CI
-%  half-width, p], diagonal = NaN; same format as before -> sub_extract)
+%  half-width, p], diagonal = NaN; same format as sub_extract expects)
 %    FC_test                 group main effect (ASD - control)    full model
 %    FC_test_sex             sex main effect (male - female)      full model
 %    FC_test_interact        sex x group interaction              full model
@@ -70,8 +35,9 @@
 %    FC_test_simple_male     ASD - control within males           full model, contrast
 %    FC_test_female          ASD - control, female-only model     FC ~ Age + MeanFD + Group
 %    FC_test_male            ASD - control, male-only model       FC ~ Age + MeanFD + Group
-%  Excel workbook GLM_results/ABIDE_ThaCor_nosite_effectcoded<suffix>.xlsx
-%  (sheets All / Female / Male) with BH-FDR q values.
+%  Excel workbook GLM_results/ABIDE+fullNTUH_ThaCor_nosite_effectcoded<suffix>.xlsx
+%  (sheets All / Female / Male) with BH-FDR q values, plus one heat map per
+%  contrast x modality.
 
 clear all
 close all
@@ -84,15 +50,15 @@ dataDir     = fullfile(rootDir, 'ImageFiles');
 profile_dir = fullfile(rootDir, 'Processed_matched_files');
 output_dir  = fullfile(rootDir, 'GLM_results');
 funcDir     = fullfile(rootDir, 'Code', 'NTUH_Code', 'Function_code');   % sub_extract.m
-PROFILE_PATTERN = 'use_profile_ABIDE_matched*.xlsx';
+PROFILE_PATTERN = 'use_profile_ABIDE+fullNTUH_matched*.xlsx';
 PROFILE_SHEET   = 'matched_all';
-OUTPUT_PREFIX   = 'ABIDE_ThaCor_nosite_effectcoded';
+OUTPUT_PREFIX   = 'ABIDE+fullNTUH_ThaCor_nosite_effectcoded';
 
 % Relative path of the CONN first-level ROI-to-ROI result inside each subject folder
 RESULT_REL = fullfile('results', 'firstlevel', 'SBC_01', 'resultsROI_Subject001_Condition001.mat');
 
 % false: a profile subject without CONN result is an error.
-% true : drop it with a warning (behaviour of the old script).
+% true : drop it with a warning.
 ALLOW_MISSING = false;
 
 % Two different sub_extract.m exist (NTUH: 5 inputs; this copy: 6 inputs
@@ -168,7 +134,7 @@ for pf = 1:numel(profile_hits)
 close all   % sub_extract opens one heatmap per call; keep only the current profile's
 fprintf('========== Profile %d/%d: %s ==========\n', pf, numel(profile_hits), profile_hits(pf).name);
 profile_file = fullfile(profile_dir, profile_hits(pf).name);
-[~, fname, ~] = fileparts(profile_hits(pf).name);         % e.g. use_profile_ABIDE_matched_AM_3_0.1_y
+[~, fname, ~] = fileparts(profile_hits(pf).name);         % e.g. use_profile_ABIDE+fullNTUH_matched_AM_3_0.1_y
 match_suffix  = regexp(fname, '_matched(.*)$', 'tokens', 'once');
 if isempty(match_suffix), error('Cannot parse match suffix from %s', fname); end
 match_suffix  = match_suffix{1};                          % e.g. _AM_3_0.1_y
@@ -317,7 +283,7 @@ if any(nanPairs(:))
 end
 
 %% ------------------------------------------------------------------------
-%  4. Effect coding (see CYL_FC_difference_GLM_fitlm_effectcoded_validate.m)
+%  4. Effect coding
 %  ------------------------------------------------------------------------
 %  Sex_c   = +0.5 male,  -0.5 female
 %  Group_c = +0.5 ASD,   -0.5 control
@@ -387,7 +353,6 @@ for i = 1:dim1
         FC_test_simple_male{i,j}   = contrast_row(mdl, L_male);       % ASD-Ctrl in males
 
         % --- sex-stratified models (no sex term, no interaction) ----------
-        % Same models as the old script's within-sex GLM (age, meanFD, group).
         mdlM = fitlm(XMale, y(isM), FORMULA_STRAT, 'VarNames', VN_STRAT);
         FC_test_male{i,j} = coef_row(mdlM, 'Group');
         mdlF = fitlm(XFemale, y(isF), FORMULA_STRAT, 'VarNames', VN_STRAT);
@@ -417,7 +382,7 @@ for k = 1:size(pw, 1)
 end
 
 %% ------------------------------------------------------------------------
-%  7. ROI selection (unchanged from ABIDE_ThaCor_GLM_NTUH_loop_no_site.m)
+%  7. ROI selection
 %  ------------------------------------------------------------------------
 % Somatosensory
 ROI_soma_index = [];
