@@ -157,7 +157,7 @@ Three steps of the pipeline were done by hand and have no script in this reposit
    and one column per FC pair named `<thalamus ROI>*<cortical ROI>` as in CONN (e.g.
    `Default_atlas.Thalamus r*Default_atlas.aSTG r (Superior Temporal Gyrus, anterior division Right)`).
 3. **Inputs to the ABIDE matching.** `profile_ABIDE+NTUH.xlsx`, read by `ABIDE/S3`, is the
-   `ABIDE/S2` output with the NTUH participants added (`Site = "NTUH"`). Participant selection
+   `ABIDE/S2` output with the NTUH participants added by hand (`Site = "NTUH"`). Participant selection
    for the combined sample is then done entirely by `ABIDE/S3`. For `ABIDE/S4`, the NTUH CONN
    first-level results sit in `ImageFiles/NTUH/batch_output/` under the same
    `[m|f][a|c]<ID>_session_1` folder names as the ABIDE subjects, and the matched profile is
