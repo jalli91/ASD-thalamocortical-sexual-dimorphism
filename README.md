@@ -141,8 +141,6 @@ used for analysis were given a `use_` prefix (`use_profile_ABIDE+fullNTUH_matche
 and placed in `Processed_matched_files/`. `S4` globs these files and fits every profile it finds,
 which is how sensitivity checks on the matching parameters were run.
 
----
-
 ### Manual steps (not scripted)
 
 Three steps of the pipeline were done by hand and have no script in this repository:
