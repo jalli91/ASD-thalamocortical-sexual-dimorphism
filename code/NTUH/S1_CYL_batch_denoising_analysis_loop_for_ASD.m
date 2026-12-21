@@ -1,3 +1,37 @@
+%  S1_CYL_batch_denoising_analysis_loop_for_ASD.m
+%
+%  NTUH cohort: CONN denoising and first-level ROI-to-ROI analysis, one CONN
+%  project per subject.
+%
+%  PREPROCESSING (done beforehand in the graphical interface, not scripted)
+%  ------------------------------------------------------------------------
+%  Spatial preprocessing of the NTUH resting-state data was carried out
+%  interactively in the SPM12 / CONN graphical interface (article
+%  Section 2.4), before this script was run.  Acquisition: Siemens
+%  MAGNETOM Prisma 3T, TR = 2000 ms, TE = 24 ms, 37 interleaved slices,
+%  180 volumes.  Steps:
+%    1. realignment (+ unwarp)        -> rp_*.txt motion parameters
+%    2. slice-timing correction (interleaved acquisition, TR = 2 s)
+%    3. ART outlier detection          -> art_regression_outliers_au*.mat
+%    4. co-registration of the functional to the T1-weighted image,
+%       segmentation (GM / WM / CSF) and normalisation to MNI space
+%    5. spatial smoothing, 6-mm FWHM Gaussian kernel
+%  Files used by this script, per subject folder:
+%    swau*          preprocessed functional image (smoothed, normalised,
+%                   slice-time corrected, realigned/unwarped)
+%    wc0c*          normalised structural image
+%    wc1c* / wc2c* / wc3c*   normalised GM / WM / CSF masks
+%    rp_*           realignment parameters (confound + mean FD)
+%    art_regression_outliers_au*   ART scrubbing regressors
+%
+%  DENOISING AND FIRST LEVEL (this script)
+%  ------------------------------------------------------------------------
+%    confounds: WM (6 components), CSF (6 components), 6 realignment
+%               parameters, ART scrubbing regressors, effect of rest
+%    band-pass filter 0.01-0.08 Hz
+%    first level: ROI-to-ROI bivariate correlation (Fisher z), HRF weighting
+%    ROIs: Harvard-Oxford atlas, CONN networks, Yeo2011
+%
 %% single subject denoising and 1 level analysis for the resting state fMRI in SENSE/VMR project
 %% addspm12 first!!!
 
