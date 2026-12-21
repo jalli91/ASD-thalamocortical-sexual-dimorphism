@@ -1,36 +1,60 @@
 # ASD_ThaCor_sensory
-neuroimaging and behavioral analysis scripts for manuscript: Sexual Dimorphism in Thalamocortical Connectivity Underlies Auditory-Mediated Social Difficulties in Autistic Adults
+Neuroimaging and behavioral analysis scripts for the article:
 
-> Ta-Cheng Lin, Tsung-Ren Huang, Min Liu, Li-Ying Fan, Susan Shur-Fen Gau, Yi-Ling Chien.
-> *Sexual Dimorphism in Thalamocortical Connectivity Underlies Auditory-Mediated Social
-> Difficulties in Autistic Adults.*
+> Ta-Cheng Lin, Tsung-Ren Huang, Min Liu, Li-Ying Fan, Susan Shur-Fen Gau, Yi-Ling Chien (2027).
+> **Explore the sexual dimorphism in thalamocortical connectivity linked to auditory sensory
+> features and social difficulties in autistic adults.**
+> *Psychiatry Research: Neuroimaging*, 365, 112408.
+> https://doi.org/10.1016/j.pscychresns.2026.112408
+> ([ScienceDirect](https://www.sciencedirect.com/science/article/abs/pii/S0925492726002738))
+>
 > Correspondence: Yi-Ling Chien, MD, PhD (ylchien71@ntu.edu.tw), Department of Psychiatry,
 > National Taiwan University Hospital and College of Medicine, Taipei, Taiwan.
 
-This repository is provided for **reviewer reference**: it documents exactly how the reported
-results were produced. It is a read-only mirror of the analysis scripts — see
-[Reproducibility notes](#reproducibility-notes) before attempting to run anything.
+If you use this code, please cite the article above.
+
+```bibtex
+@article{Lin2027ThalamocorticalASD,
+  author  = {Lin, Ta-Cheng and Huang, Tsung-Ren and Liu, Min and Fan, Li-Ying and
+             Gau, Susan Shur-Fen and Chien, Yi-Ling},
+  title   = {Explore the sexual dimorphism in thalamocortical connectivity linked to auditory
+             sensory features and social difficulties in autistic adults},
+  journal = {Psychiatry Research: Neuroimaging},
+  volume  = {365},
+  pages   = {112408},
+  year    = {2027},
+  doi     = {10.1016/j.pscychresns.2026.112408}
+}
+```
+
+This repository documents exactly how the published results were produced. It is a read-only
+mirror of the analysis scripts. Please read the [Reproducibility notes](#reproducibility-notes)
+before you try to run anything.
 
 ---
 
 ## Study in brief
 
-Resting-state fMRI seed-based functional connectivity (FC) between the bilateral thalamus and
-sensory-regulating cortical ROIs (auditory, somatosensory, visual, gustatory), tested for
-diagnosis, sex, and diagnosis × sex effects in autistic adults.
+The study used resting-state fMRI seed-based functional connectivity (FC) between the bilateral
+thalamus and sensory-regulating cortical ROIs (auditory, somatosensory, visual, gustatory). It
+tested for diagnosis, sex, and diagnosis × sex effects in autistic adults.
 
 Two samples:
 
 | Sample | N | Description |
 |---|---|---|
 | **NTUH cohort** (primary) | 96 (47 ASD / 49 non-autistic controls; all Asian) | Recruited at the Adult Autism Clinic, National Taiwan University Hospital. Single Siemens MAGNETOM Prisma 3T scanner. |
-| **ABIDE combined sample** (corroboration) | 189 (103 ASD / 86 NAC; 65 female) | NTUH cohort combined with adults from ABIDE I & II, assembled by propensity-score matching. |
+| **ABIDE combined sample** (corroboration) | 189 (103 ASD / 86 NAC; 65 female) | NTUH cohort combined with adults from ABIDE I & II, assembled by propensity-score matching. It includes the NTUH cohort, so it is not an independent replication. |
 
-Headline findings reproduced by this code: thalamus–superior temporal gyrus (STG)
-hyperconnectivity in ASD, a group × sex interaction localising that effect to females,
-female-specific brain–behaviour correlations with AASP auditory and SRS social communication
-scores, and an exploratory mediation of FC → auditory sensory features → social communication
-difficulties.
+Headline findings reproduced by this code:
+
+- Thalamus–superior temporal gyrus (STG) hyperconnectivity in ASD.
+- A group × sex interaction, with the hyperconnectivity confined to females in the
+  sex-stratified analyses.
+- Female-specific brain–behaviour associations with AASP auditory and SRS Social Communication
+  scores.
+- An exploratory mediation in which auditory sensory features link FC to social communication
+  difficulties.
 
 ## Repository contents
 
@@ -41,11 +65,13 @@ difficulties.
     │   ├── S1_ABIDE_ASD_preprocess_multisite.m
     │   ├── S2_ABIDE_motion_profiles_report.m
     │   ├── S3_ABIDE_MatchIt_NTUH_skipIQ.R
-    │   ├── S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m
-    │   └── rescue/         Re-run scripts for subjects that failed the main pass
+    │   ├── S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site_effectcoded.m
+    │   ├── S4b_ABIDE_ThaCor_GLM_ABIDE_only_loop_no_site_effectcoded.m
+    │   ├── rescue/         Re-run scripts for subjects that failed the main pass
+    │   └── legacy/         Superseded dummy-coded GLM (kept for comparison)
     └── NTUH/               NTUH-only arm
         ├── S1_CYL_batch_denoising_analysis_loop_for_ASD.m
-        ├── S2_CYL_FC_difference_GLM_fitlm.m
+        ├── S2_CYL_FC_difference_GLM_fitlm_effectcoded.m
         ├── S3_CYL_FC_difference_GLM_fitlm_sex.m
         ├── S4_CYL_FC_difference_raw.m
         ├── S5_ForGraph_lm_FC.R
@@ -53,71 +79,81 @@ difficulties.
         ├── S7_ForGraph_sim_AuM_lm_lavaan.R
         ├── sub_extract.m       FDR correction + heat-map helper
         ├── motion_analx.m      Motion QC
-        └── outlier_summary.m   ART scrubbing summary
+        ├── outlier_summary.m   ART scrubbing summary
+        └── legacy/             Superseded dummy-coded GLM (kept for comparison)
 ```
 
-Scripts are prefixed `S1…S7` in intended execution order within each arm. The `S`-numbering is
-a reading order for reviewers, not a build system — each script is run on its own.
+Scripts are prefixed `S1…S7` in the intended order of execution within each arm. The
+`S`-numbering is a reading order, not a build system. Each script is run on its own.
 
 ---
 
-## Pipeline and mapping to the manuscript
+## Pipeline and mapping to the article
 
 ### NTUH arm (primary analyses)
 
-| Script | What it does | Manuscript element |
+| Script | What it does | Article element |
 |---|---|---|
-| `NTUH/S1_CYL_batch_denoising_analysis_loop_for_ASD.m` | CONN denoising + first-level ROI-to-ROI analysis per subject (band-pass 0.01–0.08 Hz; WM/CSF principal components, six realignment parameters, ART scrubbing regressors, rest-condition effects). | Methods → *Image acquisition and preprocessing* |
-| `NTUH/motion_analx.m`, `NTUH/outlier_summary.m` | Mean framewise displacement (rotations converted to mm on a 50-mm sphere) and scrubbed-frame proportions; used for the mean-FD exclusion (> 2 SD above sample mean) and the < 10 % scrubbing check. | Methods → *Participants*; Table 1, Table S1 |
-| `NTUH/S2_CYL_FC_difference_GLM_fitlm.m` | Whole-sample GLM per ROI pair: `FC ~ age + meanFD + sex + group + sex×group`. Extracts β, 95 % CI and p for the group, sex, and interaction terms across thalamus × {auditory, somatosensory, visual, insular} ROI sets. | Figure 2; Tables S3–S5 |
-| `NTUH/S3_CYL_FC_difference_GLM_fitlm_sex.m` | The same GLM re-fitted within each sex subgroup: `FC ~ age + meanFD + group`. | Figure 3; Tables S6–S7 |
-| `NTUH/S4_CYL_FC_difference_raw.m` | Exports raw (Fisher-z) FC values per subject per ROI pair — the input to all brain–behaviour and mediation models. | Input to S5–S7 |
-| `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on AASP auditory subscore and SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates: age, mean FD, and sex in mixed-sex groups; age and mean FD only within sex. BH-FDR across the eight thalamus–STG pairs. Emits forest and scatter plots. | Figures 4 and 5 |
-| `NTUH/S6_ForGraph_lm_fsocom_auditory.R` | The direct AASP auditory → SRS Social Communication path, same subgroup and covariate scheme. | Figure 6 |
-| `NTUH/S7_ForGraph_sim_AuM_lm_lavaan.R` | Simple mediation (Hayes Model 4) in the female subgroup: X = FC, M = AASP auditory, Y = SRS Social Communication. Paths `a`, `b`, `c'`, `c` by OLS with t-distribution CIs; indirect effect by `lavaan::sem(se = "bootstrap", bootstrap = 5000)` with percentile CIs. BH-FDR applied to all four paths across the eight FC pairs. | Table 2 |
+| `NTUH/S1_CYL_batch_denoising_analysis_loop_for_ASD.m` | CONN denoising + first-level ROI-to-ROI analysis per subject (band-pass 0.01–0.08 Hz; WM/CSF principal components, six realignment parameters, ART scrubbing regressors, rest-condition effects). | §2.4 *Image acquisition and preprocessing* |
+| `NTUH/motion_analx.m`, `NTUH/outlier_summary.m` | Mean framewise displacement (rotations converted to mm on a 50-mm sphere) and scrubbed-frame proportions. These were used for the mean-FD exclusion (> 2 SD above the sample mean) and the < 10 % scrubbing check. | §2.1 *Participants*; Table 1, Table S1 |
+| `NTUH/S2_CYL_FC_difference_GLM_fitlm_effectcoded.m` | Whole-sample **effect-coded** GLM per ROI pair: `FC ~ Age + MeanFD + Sex + Group + Sex×Group` with Group = ±0.5 and Sex = ±0.5 (see [Statistical settings](#statistical-settings)). It exports β, the 95 % CI half-width and p for the group main effect, sex main effect and interaction, and also the female and male simple group effects as linear contrasts of the same model. Results cover thalamus × {auditory, somatosensory, visual, insular} ROI sets. | §2.5; Figure 2; Tables S3–S5 |
+| `NTUH/S3_CYL_FC_difference_GLM_fitlm_sex.m` | Sex-stratified GLM within each sex: `FC ~ Age + MeanFD + Group`. | Figure 3; Tables S6–S7 |
+| `NTUH/S4_CYL_FC_difference_raw.m` | Exports raw (Fisher-z) FC values per subject per ROI pair. These are the input to all brain–behaviour and mediation models. | Input to S5–S7 |
+| `NTUH/S5_ForGraph_lm_FC.R` | Standardised linear regressions of FC on the AASP auditory subscore and the SRS Social Communication subscore, across subgroups (full / male / female / ASD / NAC / ASD×sex / NAC×sex). Covariates are age, mean FD, and sex in mixed-sex groups, and age and mean FD only within each sex. BH-FDR is applied within each subgroup across the thalamus–STG pairs. The script also produces forest and scatter plots. | §2.6; Figures 4 and 5 |
+| `NTUH/S6_ForGraph_lm_fsocom_auditory.R` | The direct AASP auditory → SRS Social Communication path, with the same subgroup and covariate scheme. | Figure 6 |
+| `NTUH/S7_ForGraph_sim_AuM_lm_lavaan.R` | Simple mediation (Hayes Model 4) in the female subgroup: X = FC, M = AASP auditory, Y = SRS Social Communication. Paths `a`, `b`, `c'` and `c` are estimated by OLS with t-distribution CIs. The indirect effect uses `lavaan::sem(se = "bootstrap", bootstrap = 5000)` with percentile CIs. BH-FDR is applied to all four paths across the FC pairs. | §2.7; Table 2 |
+| `NTUH/legacy/S2_CYL_FC_difference_GLM_fitlm_dummycoded.m` | Earlier version of S2 with 0/1 dummy coding. Kept only for comparison (see [Effect coding](#effect-coding-of-sex-and-group)). | — |
 
 ### ABIDE arm (corroboration in the combined sample)
 
-| Script | What it does | Manuscript element |
+| Script | What it does | Article element |
 |---|---|---|
-| `ABIDE/S1_ABIDE_ASD_preprocess_multisite.m` | Full CONN pipeline for ABIDE I/II subjects: setup + preprocessing (`default_mni`: realign → coregister → segment → normalise to 2 mm MNI → 6 mm FWHM smoothing), denoising (0.01–0.08 Hz), and first-level bivariate-correlation analysis. Contains a per-site parameter library (TR, TE, slice count, slice order, multiband factor) transcribed from each site's published protocol, applied individually during slice-timing correction and CONN project setup. | Methods → *Image acquisition and preprocessing* (ABIDE paragraph) |
+| `ABIDE/S1_ABIDE_ASD_preprocess_multisite.m` | Full CONN pipeline for ABIDE I/II subjects: setup + preprocessing (`default_mni`: realign → coregister → segment → normalise to 2 mm MNI → 6 mm FWHM smoothing), denoising (0.01–0.08 Hz), and first-level bivariate-correlation analysis. It contains a per-site parameter library (TR, TE, slice count, slice order, multiband factor) transcribed from each site's published protocol and applied individually during slice-timing correction and CONN project setup. | §2.4 (ABIDE paragraph) |
 | `ABIDE/rescue/*.m` | Targeted re-runs for subjects that were missing or produced empty first-level output in the main pass (`ABIDE_OILH_preprocess_rescue.m`, `ABIDE_empty_analysis_rescue.m`, `ABIDE_IP_rerun.m`). Same pipeline, restricted subject lists. | — |
 | `ABIDE/S2_ABIDE_motion_profiles_report.m` | Builds the motion/phenotype profile table (mean FD, scrubbed frames, scrub proportion, age, FIQ, site one-hot columns) that feeds the matching step. | Input to S3 |
-| `ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R` | Propensity-score matching that constructs the ABIDE combined sample (`MatchIt`, `method = "nearest"`, `distance = "glm"`). See [Matching design](#matching-design) below. | Supplementary → *Selection of ABIDE combined sample*; Table S2 |
-| `ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site.m` | Re-runs the full GLM pipeline on the matched combined sample: whole-sample group / sex / group×sex effects plus within-sex subgroup group effects, for every matched profile file found. Exports one Excel workbook per profile with `All` / `Female` / `Male` sheets. | Figure S1; Tables S8–S9 |
+| `ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R` | Propensity-score matching that constructs the ABIDE combined sample (`MatchIt`, `method = "nearest"`, `distance = "glm"`). See [Matching design](#matching-design) below. | §2.2; Supplementary *Selection of ABIDE combined sample*; Table S2 |
+| `ABIDE/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site_effectcoded.m` | Re-runs the **effect-coded** GLM on the matched combined sample: group / sex / group×sex main effects and female / male simple effects from the full model, plus the sex-stratified models. It runs once for every matched profile file found and exports one Excel workbook per profile (`All` / `Female` / `Male` sheets, BH-FDR q values) and one heat map per contrast × modality. | §3.4; Figure S1; Tables S8–S10 |
+| `ABIDE/S4b_ABIDE_ThaCor_GLM_ABIDE_only_loop_no_site_effectcoded.m` | Same model as S4, run on ABIDE-only matched profiles (`use_profile_ABIDE_matched*.xlsx`, without NTUH participants). This is a sensitivity analysis and is not reported in the article. | — |
+| `ABIDE/legacy/S4_ABIDE_ThaCor_GLM_NTUH_loop_no_site_dummycoded.m` | Earlier version of S4 with 0/1 dummy coding. Kept only for comparison. | — |
 
 ### Matching design
 
-Because autistic females are scarce across ABIDE sites, **all 40 female ASD participants are
-retained as anchors** and every other cell is matched to them (`ABIDE/S3_…skipIQ.R`):
+Autistic females are scarce across ABIDE sites, so **all 40 female ASD participants are kept as
+anchors** and every other cell is matched to them (`ABIDE/S3_…skipIQ.R`):
 
 1. Female NAC matched 1:1 to female ASD.
 2. Male ASD selected 3:1 against female ASD.
 3. Male NAC selected 3:1 against female NAC.
 
-Settings: covariates `~ Age + MeanFD`; calipers 3 years and 0.1 mm (unstandardised);
-`exact = ~ Site`; `set.seed(123)`. The 3:1 ratio reflects the male:female proportion in the
-NTUH cohort. Full-scale IQ is deliberately **not** a matching covariate — hence the
-`skipIQ` suffix — because it is missing for part of the ABIDE sample. Participants with
-FSIQ < 70, age < 18, or high-motion flags are removed beforehand.
+Settings:
+
+- Covariates `~ Age + MeanFD`
+- Calipers of 3 years and 0.1 mm (unstandardised)
+- `exact = ~ Site`
+- `set.seed(123)`
+
+The 3:1 ratio reflects the male:female proportion in the NTUH cohort. Full-scale IQ is
+deliberately **not** a matching covariate, hence the `skipIQ` suffix. In the article (§2.5), IQ
+differences are treated as intrinsic to the condition. Participants with FSIQ < 70, age < 18, or
+high-motion flags are removed beforehand.
 
 Resulting sample: 40 female ASD, 25 female NAC, 63 male ASD, 61 male NAC (N = 189; 82 from
 ABIDE I, 40 from ABIDE II, 67 from NTUH).
 
 The script writes `profile_ABIDE+fullNTUH_matched<suffix>.xlsx`, where the suffix encodes the
 matching parameters as `_<covariate initials>_<age caliper>_<meanFD caliper>_<y|n exact site>`
-(A = Age, F = FSIQ, M = MeanFD). The configuration above yields **`_AM_3_0.1_y`**. `S4` globs
-these files and fits every profile it finds, which is how matching-parameter sensitivity checks
-were run.
+(A = Age, F = FSIQ, M = MeanFD). The configuration above yields **`_AM_3_0.1_y`**. The profiles
+used for analysis were given a `use_` prefix (`use_profile_ABIDE+fullNTUH_matched_AM_3_0.1_y.xlsx`)
+and placed in `Processed_matched_files/`. `S4` globs these files and fits every profile it finds,
+which is how sensitivity checks on the matching parameters were run.
 
 ---
 
 ## Regions of interest
 
-Thalamic seeds are the bilateral thalamus from the FSL Harvard–Oxford subcortical atlas
-(CONN's built-in `Default_atlas`). Cortical ROIs are drawn from the Harvard–Oxford cortical
-atlas and CONN's HCP ICA-derived networks, and grouped by sensory modality in the analysis
-scripts:
+The thalamic seeds are the bilateral thalamus from the FSL Harvard–Oxford subcortical atlas
+(CONN's built-in atlas). Cortical ROIs come from the Harvard–Oxford cortical atlas and CONN's
+HCP ICA-derived networks, grouped by sensory modality in the analysis scripts:
 
 | Modality | ROIs |
 |---|---|
@@ -126,71 +162,107 @@ scripts:
 | Visual | Occipital, medial and lateral visual networks |
 | Gustatory | Insular cortex L/R |
 
-ROI indices are recovered by name-matching against the `names` field of each subject's CONN
-`resultsROI_Subject001_Condition001.mat`, then relabelled to the short names used in the
-figures and tables.
+ROI indices are recovered by matching names against the `names` field of each subject's CONN
+`resultsROI_Subject001_Condition001.mat`, then relabelled to the short names used in the figures
+and tables. The effect-coded scripts check that every ROI set is found and that the number of
+indices matches the number of display names.
 
 ## Statistical settings
 
-- Bivariate correlations, Fisher z-transformed, taken from CONN first-level output.
-- GLMs fitted with MATLAB `fitlm`; 95 % confidence intervals from `coefCI(model, 0.05)`.
-- Multiple comparisons: Benjamini–Hochberg FDR at **q = 0.05**, applied **within each sensory
-  modality** for the FC GLMs (`sub_extract.m`), and across the eight thalamus–STG pairs for the
-  brain–behaviour and mediation analyses.
-- Brain–behaviour models use z-standardised FC, age, mean FD, and clinical scores, so reported
-  β are standardised coefficients.
-- Mediation: 5,000 bootstrap resamples, percentile CIs; an indirect-effect CI excluding zero is
-  the criterion for significance.
-- Seeds: `set.seed(123)` in the matching script, `set.seed(42)` in the R analysis/plotting
+- FC values are bivariate correlations, Fisher z-transformed, taken from CONN first-level output.
+- GLMs are fitted with MATLAB `fitlm`; 95 % confidence intervals come from `coefCI(model, 0.05)`.
+  Simple effects are linear contrasts of the full model (estimate `L·β`, SE `sqrt(L·Cov·L')`,
+  p from `coefTest`).
+- Multiple comparisons use Benjamini–Hochberg FDR at **q = 0.05**. For the FC GLMs it is applied
+  **within each sensory modality** (`sub_extract.m`). For the brain–behaviour and mediation
+  analyses it is applied across FC pairs within each subgroup.
+- Brain–behaviour models use z-standardised FC, age, mean FD and clinical scores, so the reported
+  β are standardised coefficients. z-scores are computed on the full NTUH sample before
+  subsetting, so that male and female estimates are on a common scale.
+- Mediation uses 5,000 bootstrap resamples with percentile CIs. An indirect-effect CI that
+  excludes zero is the criterion for significance; bootstrap CIs are not adjusted for multiple
+  comparisons.
+- Seeds: `set.seed(123)` in the matching script and `set.seed(42)` in the R analysis/plotting
   scripts. The MATLAB scripts are deterministic.
 
-## Variable coding
+### Effect coding of sex and group
 
-Group and sex coding **changes at the R → MATLAB boundary** (function `recode_for_export()` in
-`ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R`). Reading a β with the wrong convention inverts its sign:
+The FC GLMs use effect coding, as stated in the article (§2.5; Kraemer & Blasey, 2004):
+
+| Variable | Coding in the GLM |
+|---|---|
+| Group | ASD = +0.5, NAC = −0.5 |
+| Sex | Male = +0.5, Female = −0.5 |
+| Group × Sex | product of the two |
+
+```
+FC = β0 + βgroup·Group + βsex·Sex + βgroup×sex·(Group × Sex) + βage·Age + βmeanFD·meanFD + ε
+```
+
+- **βgroup** is the ASD − NAC difference averaged over the two sexes (main effect), and
+  βgroup > 0 means hyperconnectivity in ASD.
+- **βsex** is the male − female difference averaged over the two diagnostic groups.
+- **βgroup×sex** is (male ASD − male NAC) − (female ASD − female NAC). βgroup×sex < 0 means the
+  ASD hyperconnectivity is attenuated in males relative to females.
+- The female and male simple group effects are βgroup − ½βgroup×sex and βgroup + ½βgroup×sex.
+
+The scripts in `legacy/` used 0/1 dummy codes with the same product term. Under that coding the
+"group" coefficient is the group difference **in females only** and the "sex" coefficient is the
+sex difference **in controls only**. The interaction coefficient, the fitted values and the model
+fit are identical under both codings. Only the meaning of the lower-order coefficients differs.
+
+The sex-stratified models (`NTUH/S3`, and the `Female` / `Male` sheets of `ABIDE/S4`) contain no
+interaction term. Their group coefficient is therefore identical whether group is coded 0/1 or
+±0.5.
+
+## Variable coding in data files
+
+The coding of group and sex **changes at the R → MATLAB boundary** (function
+`recode_for_export()` in `ABIDE/S3_ABIDE_MatchIt_NTUH_skipIQ.R`). The effect-coded GLM scripts
+then convert the stored 0/1 values to ±0.5 internally.
 
 | Stage | GROUP | Sex |
 |---|---|---|
 | Raw profile sheets and R scripts | 1 = ASD, 2 = Control | 1 = Male, 2 = Female |
-| Exported `matched_all` sheet and all MATLAB scripts | **1 = ASD, 0 = Control** | **1 = Male, 0 = Female** |
-
-The MATLAB convention (ASD = 1, NAC = 0; Male = 1, Female = 0) is the one stated in the figure
-legends. Under it, β<sub>group</sub> > 0 means hyperconnectivity in ASD, and
-β<sub>group×sex</sub> < 0 means that hyperconnectivity is attenuated in males.
+| Exported `matched_all` sheet and NTUH `All_profile.xlsx` | 1 = ASD, 0 = Control | 1 = Male, 0 = Female |
+| Inside the effect-coded GLMs | +0.5 = ASD, −0.5 = Control | +0.5 = Male, −0.5 = Female |
 
 Subject folder names carry group and sex:
 
-- **ABIDE arm** — `[m|f][a|c]<numeric ID>_session_<n>`; `m`/`f` = male/female, `a`/`c` =
-  ASD/control (e.g. `ma0050952`). Where a subject has more than one session, only session 1 is
-  used by `S4`.
-- **NTUH arm** — CONN output folders `conn_1*` = control, `conn_2*` = ASD, with sex read from
-  a separate `gender_index.xlsx` (M = 1, F = 0).
+- **ABIDE arm**: `[m|f][a|c]<numeric ID>_session_<n>`, where `m`/`f` = male/female and `a`/`c` =
+  ASD/control (e.g. `ma0050952_session_1`). `S4` takes the session listed in the profile's
+  `Session` column, or the lowest session if that column is absent. It checks that the folder
+  prefix agrees with the profile's Sex and GROUP.
+- **NTUH arm**: CONN output folders `conn_1*` = control and `conn_2*` = ASD. Sex is read from a
+  separate `gender_index.xlsx` (M = 1, F = 0). `NTUH/S2` checks that the profile's GROUP and Sex
+  agree with the folder prefix and with `gender_index.xlsx` for every row.
 
 ---
 
 ## Software requirements
 
-**MATLAB** (Statistics and Machine Learning Toolbox required for `fitlm` / `coefCI`), with
-**SPM12** ([RRID:SCR_002592](https://www.nitrc.org/projects/spm)) and the
+**MATLAB** (the Statistics and Machine Learning Toolbox is required for `fitlm` / `coefCI` /
+`coefTest`), with **SPM12** ([RRID:SCR_002592](https://www.nitrc.org/projects/spm)) and the
 **CONN toolbox** v21+ ([RRID:SCR_009550](https://www.conn-toolbox.org/)) on the path. CONN v21+
-is recommended for native `.nii.gz` support; earlier versions need the ABIDE images
-decompressed first.
+is recommended for native `.nii.gz` support; earlier versions need the ABIDE images decompressed
+first.
 
 **R 4.5.3**, with `MatchIt` 4.7.2 ([RRID:SCR_025618](https://CRAN.R-project.org/package=MatchIt)),
 `lavaan` ([RRID:SCR_027663](https://cran.r-project.org/package=lavaan)), `readxl`, `openxlsx`,
-`writexl`, `dplyr`, `tidyr`, `ggplot2`, `patchwork`.
+`writexl`, `dplyr`, `tidyr`, `ggplot2` and `patchwork`.
 
 `sub_extract.m` calls `fdr_BH`, a Benjamini–Hochberg implementation that must also be on the
-MATLAB path.
+MATLAB path. The effect-coded ABIDE scripts recompute the BH q values independently and stop if
+they disagree with `sub_extract`.
 
 ## Data availability
 
 No participant data are included in this repository.
 
-- **NTUH cohort** — data supporting the findings are available on reasonable request from the
+- **NTUH cohort**: data supporting the findings are available on reasonable request from the
   corresponding author. Some data cannot be made public because of privacy and ethical
   restrictions.
-- **ABIDE I / II** — publicly available from
+- **ABIDE I / II**: publicly available from
   <https://fcon_1000.projects.nitrc.org/indi/abide/>, under those repositories' own terms.
 
 Ethics: approved by the Research Ethics Committee of National Taiwan University Hospital
@@ -201,45 +273,55 @@ informed consent obtained from all participants.
 
 ## Reproducibility notes
 
-Please read these before judging the code as runnable — several are deliberate properties of
-the working environment rather than oversights.
+Please read these before judging whether the code is runnable. Several are deliberate properties
+of the working environment rather than oversights.
 
 1. **Paths are absolute and hardcoded** to the external volumes the analyses were run from
-   (`/Volumes/Milk/CYL/ASD_ThaCor/…` for the ABIDE arm, `/Volumes/Sea/CYL/ASD_ThaCor/NTUH/…`
-   for the NTUH arm; some earlier NTUH scripts still point at `Milk`, and the R plotting
-   scripts read from a local `~/Desktop/CYL/…` copy). They are preserved verbatim so that the
-   provenance of every input and output file is visible. Running the pipeline elsewhere
-   requires editing the `dataDir` / `data_file` / `out_dir` lines at the top of each script.
+   (`/Volumes/Milk/CYL/ASD_ThaCor/…` for the ABIDE arm and `/Volumes/Sea/CYL/ASD_ThaCor/NTUH/…`
+   for the NTUH arm; some NTUH scripts still point at `Milk`, and the R scripts read from a local
+   `~/Desktop/CYL/…` copy). They are kept verbatim so that the provenance of every input and
+   output file is visible. To run the pipeline elsewhere, edit the `dataDir` / `rootDir` /
+   `data_file` / `out_dir` lines at the top of each script.
 
-2. **Scripts are run interactively** — `.m` files from the MATLAB desktop, `.R` files from
+2. **Scripts are run interactively**: `.m` files from the MATLAB desktop and `.R` files from
    RStudio. This is why `S3_ABIDE_MatchIt_NTUH_skipIQ.R` opens with an unconditional
-   `install.packages()`. There is no build, test, or driver script, and none is implied.
+   `install.packages()`. There is no build, test or driver script, and none is implied.
 
-3. **Preprocessing is long-running and not resumable.** `S1_ABIDE_ASD_preprocess_multisite.m`
-   runs hours to days per site, writes gigabytes of CONN output, and begins with `clear all`
-   without resume logic. The `rescue/` scripts and the hand-edited restart index in
-   `NTUH/S1_…_loop_for_ASD.m` (`for subNum = 71:length(useable_data)`) exist for exactly that
-   reason and record where the original runs were resumed.
+3. **Preprocessing is long-running and cannot be resumed automatically.**
+   `S1_ABIDE_ASD_preprocess_multisite.m` runs for hours to days per site, writes gigabytes of
+   CONN output, and begins with `clear all` without resume logic. The `rescue/` scripts and the
+   hand-edited restart indices (`start_from` in `ABIDE/S1`; `for subNum = 71:…` in `NTUH/S1`)
+   exist for exactly that reason and record where the original runs were resumed.
 
-4. **`sub_extract.m` exists in two incompatible signatures.** The copy in this repository
-   (`NTUH/sub_extract.m`) takes 5 arguments and is the one called by `NTUH/S2` and `NTUH/S3`.
-   `ABIDE/S4` calls a 6-argument variant with a leading table-name argument, which lived
-   alongside the ABIDE scripts on the analysis volume and is not mirrored here. The two differ
-   only in that added label argument; the FDR logic is identical.
+4. **`sub_extract.m` exists in two signatures.** The copy in this repository
+   (`NTUH/sub_extract.m`) takes 5 arguments and is called by `NTUH/S2` and `NTUH/S3`. A
+   6-argument variant with a leading title argument lived next to the ABIDE scripts on the
+   analysis volume and is not mirrored here. The effect-coded `ABIDE/S4` and `S4b` call it
+   through a wrapper (`call_sub_extract`) that works with either version. The FDR logic is the
+   same in both.
 
-5. **`S4` is the no-site variant.** Its covariate matrix is allocated with 19 columns, but only
-   columns 1–5 (`age`, `meanFD`, `sex`, `group`, `sex×group`) are populated; the site-dummy
-   columns are left as zeros. This keeps `fitlm` coefficient indices aligned with the
-   site-included variants of the model while excluding site from the fit. Coefficient 4 is sex,
-   5 is group, 6 is the interaction.
+5. **`S4` does not include site covariates** (the "no_site" variant), and its ROI matrices are
+   cropped. NTUH CONN outputs are 171 × 172 (atlas + network ROIs + Yeo2011) and ABIDE outputs
+   are 164 × 167. `S4` keeps only the leading block of ROIs whose names are identical across all
+   subjects (ignoring the atlas prefix) and never passes NaN-padded values to `fitlm`. All ROIs
+   analysed lie inside this common block. The legacy dummy-coded `S4` padded the smaller
+   matrices with NaN and kept 14 empty site-dummy columns in the design. This changed the
+   residual degrees of freedom used for p values (N − 20 instead of N − 6), but not β or the CIs.
 
-6. **A stale comment in the matching script.** The inline comments above matchings 2 and 3 in
+6. **Safety checks in the effect-coded scripts.** By default, `ABIDE/S4` and `S4b` stop with an
+   error in any of these cases: a profile subject has no CONN result (`ALLOW_MISSING = false`),
+   a profile ID is duplicated, folder prefixes disagree with the profile's Sex or GROUP, or
+   `fitlm` drops observations. Validation versions of these scripts (`*_validate.m`) refit every
+   ROI pair under both codings to confirm that the two models are reparameterisations of each
+   other. They live on the analysis volume and are not mirrored here.
+
+7. **A stale comment in the matching script.** The inline comments above matchings 2 and 3 in
    `S3_ABIDE_MatchIt_NTUH_skipIQ.R` read "No exact = ~ Site", but both calls pass
-   `exact = match_exact`, i.e. `~ Site`. The executed behaviour — exact matching within
-   acquisition site throughout — is what the Supplementary Materials describe; the comment is
-   left over from an earlier configuration and does not reflect the code.
+   `exact = match_exact`, i.e. `~ Site`. The executed behaviour (exact matching within
+   acquisition site throughout) is what the Supplementary Materials describe. The comment is left
+   over from an earlier configuration and does not reflect the code.
 
-7. **Traditional-Chinese identifiers.** The R analysis scripts read the Excel sheet named
+8. **Traditional-Chinese identifiers.** The R analysis scripts read the Excel sheet named
    `工作表1` (the default Chinese sheet name), and some source filenames on the analysis volume
    contain Chinese characters.
 

@@ -42,6 +42,7 @@ set.seed(42)
 
 data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
 out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/ForGraph_sim_AuM_lm_lavaan"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- Section 2: Data loading and preparation --------------------------------
 
@@ -377,7 +378,7 @@ raw_t_stars <- function(p) {
 plot_df_indir <- results_female[results_female$label == "indirect", ] |>
   mutate(
     fc_label  = factor(fc_label_map[x_var], levels = rev(fc_label_map)),
-    pt_fill   = ifelse(isTRUE(sig_ci), "#E69F00", "white"),
+    pt_fill   = ifelse(!is.na(sig_ci) & sig_ci, "#E69F00", "white"),
     degen_ci  = !is.na(ci_low) & !is.na(ci_high) &
                   abs(ci_high - ci_low) < 1e-8
   )

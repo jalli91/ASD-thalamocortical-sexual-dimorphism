@@ -1,3 +1,8 @@
+%  Sex-stratified GLM: FC ~ age + meanFD + group, fitted within males and
+%  within females (Figure 3; Tables S6-S7).
+%  Group is coded ASD = 1 / NAC = 0 here.  The model has no interaction term,
+%  so the group coefficient, CI and p are identical to the ASD = +0.5 /
+%  NAC = -0.5 effect coding stated in the article.
 %  grouping FC by ROI*ROI into 3D array
 clear all
 dataDir = ['/Volumes/Milk/CYL/batch_output_0.01_0.08/'];
