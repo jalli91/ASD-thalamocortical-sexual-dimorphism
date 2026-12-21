@@ -1,4 +1,4 @@
-# ASD_ThaCor_sensory
+# asd-thalamocortical-sexual-dimorphism
 Neuroimaging and behavioral analysis scripts for the article:
 
 > Ta-Cheng Lin, Tsung-Ren Huang, Min Liu, Li-Ying Fan, Susan Shur-Fen Gau, Yi-Ling Chien (2027).
