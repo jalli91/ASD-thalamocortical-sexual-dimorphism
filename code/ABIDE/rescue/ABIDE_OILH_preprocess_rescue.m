@@ -1,26 +1,29 @@
 % ABIDE_OILH_preprocess_rescue.m
 %
-% Rescue preprocessing script for 7 ABIDEII-OILH_2 subjects that were
-% missing from the main pipeline run.
+% Rescue preprocessing for ABIDEII-OILH_2 subjects that were missing from the
+% main pipeline run (S1_ABIDE_ASD_preprocess_multisite.m).  In these subjects
+% the anatomical and the resting-state images can sit in different sessions,
+% so the script takes the first session that contains anat_1 and the first
+% session that contains rest_1, independently.
 %
-% Target subjects (all in ABIDEII-OILH_2):
+% Subjects processed with this script (subj_names was edited between passes;
+% the last pass ran mc28723):
 %   ma28681, ma28682, ma28683, ma28687   (male ASD)
 %   fc28711, fc28713                     (female Control)
-%   mc28712                              (male Control)
+%   mc28712, mc28723                     (male Control)
+% Of these, fc28711 (rest from session 2) and mc28723 are in the final
+% matched sample used in the article.
 %
-% For each subject, only the FIRST available session and the FIRST
-% available anatomical (anat_1) and resting (rest_1) images are used.
-%
-% Pipeline per subject:
-%   1. CONN Setup + Preprocessing  (default_mni: realign → coreg → segment
-%                                   → normalise to MNI 2mm → 6mm FWHM smooth)
-%   2. CONN Denoising              (band-pass 0.01–0.08 Hz, WM/CSF/motion/scrubbing)
+% Pipeline per subject (identical to S1):
+%   1. CONN Setup + Preprocessing  (default_mni: realign -> slice timing ->
+%                                   segment & normalise to MNI 2mm -> 6mm FWHM)
+%   2. CONN Denoising              (band-pass 0.01-0.08 Hz, WM/CSF/motion/scrubbing)
 %   3. CONN First-level Analysis   (bivariate correlation, HRF weighting)
 %   ROIs: Harvard-Oxford atlas (CONN built-in) + default resting-state networks
 %
 % Prerequisites:
-%   - SPM12 + CONN toolbox on MATLAB path  (run: addpath spm12; addpath conn)
-%   - CONN v21+ recommended for native .nii.gz support; otherwise pre-decompress
+%   - SPM12 + CONN toolbox on MATLAB path
+%   - CONN v21+ recommended for native .nii.gz support
 %
 % Output: one CONN project .mat per subject in
 %         ImageFiles/ABIDEII-OILH_2/batch_output/

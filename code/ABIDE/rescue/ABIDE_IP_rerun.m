@@ -1,37 +1,25 @@
-% ABIDE_ASD_preprocess_multisite.m
+% ABIDE_IP_rerun.m
 %
-% Multi-site CONN preprocessing script for ABIDE I & II adult ASD subjects.
-% Targets subject folders starting with 'ma' (male ASD) or 'fa' (female ASD)
-% across all ABIDEI-* and ABIDEII-* institute directories under ImageFiles/.
+% Re-run of the CONN pipeline for three ABIDEII-IP female ASD subjects whose
+% first pass in S1_ABIDE_ASD_preprocess_multisite.m failed:
+%   fa29613, fa29623, fa29628
+% IP subjects have up to four rest runs (rest_1 ... rest_4 in session_1);
+% each run is processed as a separate CONN project named
+% <subject>_session_1_rest_<n> in ImageFiles/ABIDEII-IP_1/batch_output/.
 %
-% Folder naming convention applied by rename_subjects.py:
-%   ma#### = Male, ASD          fa#### = Female, ASD
-%   mc#### = Male, Control      fc#### = Female, Control
+% Of these subjects, only fa29613 (session 1, rest_1) is in the final matched
+% sample used in the article.
 %
-% Pipeline per subject/session:
-%   1. CONN Setup + Preprocessing  (default_mni: realign → coreg → segment
-%                                   → normalise to MNI 2mm → 6mm FWHM smooth)
-%   2. CONN Denoising              (band-pass 0.01–0.08 Hz, WM/CSF/motion/scrubbing)
+% Pipeline per run (identical to S1):
+%   1. CONN Setup + Preprocessing  (default_mni: realign -> slice timing ->
+%                                   segment & normalise to MNI 2mm -> 6mm FWHM)
+%   2. CONN Denoising              (band-pass 0.01-0.08 Hz, WM/CSF/motion/scrubbing)
 %   3. CONN First-level Analysis   (bivariate correlation, HRF weighting)
 %   ROIs: Harvard-Oxford atlas (CONN built-in) + default resting-state networks
 %
-% Reference: https://fcon_1000.projects.nitrc.org/indi/abide/abide_I.html
-%            https://fcon_1000.projects.nitrc.org/indi/abide/abide_II.html
-%            Parameter PDFs in each ABIDEI-<SITE>/ and ABIDEII-<SITE>_X/ directory
-%
 % Prerequisites:
-%   - SPM12 + CONN toolbox on MATLAB path  (run: addpath spm12; addpath conn)
-%   - CONN v21+ recommended for native .nii.gz support; otherwise pre-decompress
-%
-% Output: one CONN project .mat per subject × session in
-%         ImageFiles/ABIDEII-<SITE>_X/batch_output/
-%
-% Notes on multi-scan subjects:
-%   - Multiple anatomical scans (OILH: up to anat_5): always uses anat_1 (T1w)
-%   - Multiple rest runs (IP: up to rest_4; OILH: rest_2): all runs included
-%     as separate CONN sessions within the same project
-%   - Multiple sessions (OILH_2 only, 8 subjects have session_2):
-%     processed as independent CONN projects (one per session)
+%   - SPM12 + CONN toolbox on MATLAB path
+%   - CONN v21+ recommended for native .nii.gz support
 
 clear all;
 
