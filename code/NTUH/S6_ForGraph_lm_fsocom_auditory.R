@@ -17,8 +17,8 @@ for (p in pkgs) {
 
 set.seed(42)
 
-data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
-out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/ForGraph_lm_fsocom_auditory"
+data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
+out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/ForGraph_lm_fsocom_auditory"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 sig_stars <- function(p) {
@@ -38,10 +38,13 @@ rename_map <- c(
   fc_thR_aSTGl = "Default_atlas.Thalamus r*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thR_pSTGr = "Default_atlas.Thalamus r*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
   fc_thR_pSTGl = "Default_atlas.Thalamus r*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thR_HGr   = "Default_atlas.Thalamus r*Default_atlas.HG r (Heschl's Gyrus Right)",
+  fc_thR_HGl   = "Default_atlas.Thalamus r*Default_atlas.HG l (Heschl's Gyrus Left)",
   fc_thL_aSTGr = "Default_atlas.Thalamus l*Default_atlas.aSTG r (Superior Temporal Gyrus, anterior division Right)",
   fc_thL_aSTGl = "Default_atlas.Thalamus l*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thL_pSTGr = "Default_atlas.Thalamus l*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
-  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)"
+  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thL_HGr   = "Default_atlas.Thalamus l*Default_atlas.HG r (Heschl's Gyrus Right)"
 )
 
 df <- raw |>

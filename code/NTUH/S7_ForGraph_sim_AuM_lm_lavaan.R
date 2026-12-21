@@ -17,7 +17,7 @@
 #   Point estimates are identical across lm and lavaan; SE now matches lm.
 #
 # v4 fixes (relative to v3):
-#   [Fix 1] BH-FDR now applied to b-path as well (8 tests, one per FC),
+#   [Fix 1] BH-FDR now applied to b-path as well (11 tests, one per FC),
 #           matching the treatment of a, cp, and total.
 #   [Fix 2] lavaan sem() uses fixed.x = TRUE (covariates treated as fixed
 #           exogenous variables, consistent with PROCESS macro and lm()).
@@ -40,8 +40,8 @@ for (p in pkgs) {
 
 set.seed(42)
 
-data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
-out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/Score_sheet/drop_nosig_raw/ForGraph_sim_AuM_lm_lavaan"
+data_file <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/Combine_All_cleaned_0.01-0.08_drop_nosig_raw_AuTha.xlsx"
+out_dir   <- "/Users/james/Desktop/CYL/ASD_ThaCor/NTUH/Scoresheet/drop_nosig_raw_effectcoded/ForGraph_sim_AuM_lm_lavaan"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- Section 2: Data loading and preparation --------------------------------
@@ -54,10 +54,13 @@ rename_map <- c(
   fc_thR_aSTGl = "Default_atlas.Thalamus r*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thR_pSTGr = "Default_atlas.Thalamus r*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
   fc_thR_pSTGl = "Default_atlas.Thalamus r*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thR_HGr   = "Default_atlas.Thalamus r*Default_atlas.HG r (Heschl's Gyrus Right)",
+  fc_thR_HGl   = "Default_atlas.Thalamus r*Default_atlas.HG l (Heschl's Gyrus Left)",
   fc_thL_aSTGr = "Default_atlas.Thalamus l*Default_atlas.aSTG r (Superior Temporal Gyrus, anterior division Right)",
   fc_thL_aSTGl = "Default_atlas.Thalamus l*Default_atlas.aSTG l (Superior Temporal Gyrus, anterior division Left)",
   fc_thL_pSTGr = "Default_atlas.Thalamus l*Default_atlas.pSTG r (Superior Temporal Gyrus, posterior division Right)",
-  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)"
+  fc_thL_pSTGl = "Default_atlas.Thalamus l*Default_atlas.pSTG l (Superior Temporal Gyrus, posterior division Left)",
+  fc_thL_HGr   = "Default_atlas.Thalamus l*Default_atlas.HG r (Heschl's Gyrus Right)"
 )
 
 df <- raw |>
@@ -72,7 +75,9 @@ df <- raw |>
   )
 
 fc_cols <- c("fc_thR_aSTGr","fc_thR_aSTGl","fc_thR_pSTGr","fc_thR_pSTGl",
-             "fc_thL_aSTGr","fc_thL_aSTGl","fc_thL_pSTGr","fc_thL_pSTGl")
+             "fc_thR_HGr",  "fc_thR_HGl",
+             "fc_thL_aSTGr","fc_thL_aSTGl","fc_thL_pSTGr","fc_thL_pSTGl",
+             "fc_thL_HGr")
 
 # ---- Section 3: Z-score standardization -------------------------------------
 # Standardization is performed on the full sample (before sex subsetting),
@@ -112,7 +117,7 @@ fc_c_cols <- paste0(fc_cols, "_c")
 #               point estimate also taken from here (= a_lm × b_lm)
 #
 # All p-values for a, b, c′, total are Wald t-tests from lm().
-# FDR-BH correction applied across 8 FCs for a, b, c′, total.
+# FDR-BH correction applied across 11 FCs for a, b, c′, total.
 # indirect significance → bootstrap CI excludes zero.
 
 run_simple_med <- function(data, x_var, y_var,
@@ -304,8 +309,8 @@ results_female$subgroup <- "Female"
 # ---- Section 5b: BH-FDR correction -----------------------------------------
 # [Fix 1] b-path is now included in FDR correction.
 #   Each FC produces its own lm_y (Y ~ M + X + covs), so b varies across
-#   the 8 FCs and constitutes 8 independent tests — the same as a, cp, total.
-# - a, b, cp, total : 8 independent tests → BH across 8 FCs
+#   the 11 FCs and constitutes 11 independent tests — the same as a, cp, total.
+# - a, b, cp, total : 11 independent tests → BH across 11 FCs
 # - indirect        : significance by bootstrap CI, no p-value → no FDR
 
 results_female$p_fdr <- NA_real_
@@ -350,8 +355,10 @@ cat("\nRaw results saved: sim_med_female_v4.xlsx\n")
 fc_label_map <- c(
   fc_thR_aSTGr_c = "Tha R-aSTG R", fc_thR_aSTGl_c = "Tha R-aSTG L",
   fc_thR_pSTGr_c = "Tha R-pSTG R", fc_thR_pSTGl_c = "Tha R-pSTG L",
+  fc_thR_HGr_c   = "Tha R-HG R",   fc_thR_HGl_c   = "Tha R-HG L",
   fc_thL_aSTGr_c = "Tha L-aSTG R", fc_thL_aSTGl_c = "Tha L-aSTG L",
-  fc_thL_pSTGr_c = "Tha L-pSTG R", fc_thL_pSTGl_c = "Tha L-pSTG L"
+  fc_thL_pSTGr_c = "Tha L-pSTG R", fc_thL_pSTGl_c = "Tha L-pSTG L",
+  fc_thL_HGr_c   = "Tha L-HG R"
 )
 
 fdr_stars <- function(p) {
@@ -401,7 +408,7 @@ forest_indir <- ggplot(plot_df_indir, aes(x = est, y = fc_label)) +
   theme(legend.position = "none", panel.grid.minor = element_blank())
 
 ggsave(file.path(out_dir, "sim_med_forest_female_indirect_v4.png"),
-       plot = forest_indir, width = 10, height = 6, dpi = 300)
+       plot = forest_indir, width = 10, height = 7.5, dpi = 300)
 cat("Indirect effect forest plot saved.\n")
 
 # 8b: Direct effect c′ (OLS CI from lm) --------------------------------------
@@ -433,7 +440,7 @@ forest_cp <- ggplot(plot_df_cp, aes(x = est, y = fc_label)) +
   theme(legend.position = "none", panel.grid.minor = element_blank())
 
 ggsave(file.path(out_dir, "sim_med_forest_female_direct_v4.png"),
-       plot = forest_cp, width = 10, height = 6, dpi = 300)
+       plot = forest_cp, width = 10, height = 7.5, dpi = 300)
 cat("Direct effect (c') forest plot saved.\n")
 
 # 8c: Total effect (OLS CI from lm) ------------------------------------------
@@ -465,7 +472,7 @@ forest_total <- ggplot(plot_df_total, aes(x = est, y = fc_label)) +
   theme(legend.position = "none", panel.grid.minor = element_blank())
 
 ggsave(file.path(out_dir, "sim_med_forest_female_total_v4.png"),
-       plot = forest_total, width = 10, height = 6, dpi = 300)
+       plot = forest_total, width = 10, height = 7.5, dpi = 300)
 cat("Total effect forest plot saved.\n")
 
 # ---- Section 9: Summary Excel -----------------------------------------------
@@ -527,9 +534,9 @@ legend_fem <- data.frame(
     "Bootstrap SD from lavaan (se='bootstrap', R=5000) — reported for reference only",
     "95% t-distribution CI from confint(lm())",
     "95% percentile bootstrap CI from lavaan parameterestimates(boot.ci.type='perc')",
-    "* p_fdr<.05  ** p_fdr<.01  *** p_fdr<.001 — BH-FDR across 8 FCs within each label",
+    "* p_fdr<.05  ** p_fdr<.01  *** p_fdr<.001 — BH-FDR across 11 FCs within each label",
     "* = 95% percentile bootstrap CI excludes zero",
-    "b-path now included in BH-FDR (8 tests, one per FC); previously uncorrected",
+    "b-path now included in BH-FDR (11 tests, one per FC); previously uncorrected",
     "fixed.x = TRUE: covariates treated as fixed exogenous (matches PROCESS; reduces bootstrap failures)",
     "c = c' + a*b sanity check; warnings printed to console if |diff| > 1e-6",
     "Z-scores computed on the full sample before sex subsetting (whole-sample SD/mean) — intentional for cross-sex comparability"
@@ -548,7 +555,7 @@ cat("Female summary Excel saved: sim_AuM_female_summary_v4.xlsx\n")
 
 cat("\n====== Done. All outputs written to:\n", out_dir, "\n")
 cat("v4 key changes (relative to v3):\n")
-cat("  [Fix 1] BH-FDR now applied to b-path (8 tests across FCs).\n")
+cat("  [Fix 1] BH-FDR now applied to b-path (11 tests across FCs).\n")
 cat("  [Fix 2] lavaan sem() uses fixed.x = TRUE (matches PROCESS macro).\n")
 cat("  [Fix 3] Decomposition sanity check: warns if |c - (c'+ab)| > 1e-6.\n")
 cat("  [Fix 5] Z-score standardization: whole-sample (reverted to original design).\n")
